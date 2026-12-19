@@ -58,6 +58,38 @@ def mel_index_of_hz(f: float) -> float:
     return float(m * (N_MELS + 1) - 1)
 
 
+def dominant_band(seg: np.ndarray, floor_db: np.ndarray, drop_db: float = 20.0, max_gap: int = 3):
+    """Frequency band of the dominant source in a segment (frames x mel bands).
+
+    Each band is scored by how far it rises above the recording's own floor PLUS how loud it is
+    relative to the segment's median band. Rise alone fails for a caller that sings through the
+    whole recording (its band is part of the floor); level alone is captured by low-frequency
+    rumble. Returns the contiguous run of bands within drop_db of the best score (gaps up to
+    max_gap bands bridged) around the peak, as (f_low, f_high, peak) in Hz."""
+    ex = np.percentile(seg - floor_db[None, :], 90, axis=0)
+    lev = np.percentile(seg, 90, axis=0)
+    k = np.ones(5) / 5
+    score = np.convolve(ex, k, mode="same") + np.convolve(lev - np.median(lev), k, mode="same")
+    p = int(np.argmax(score))
+    on = score > score[p] - drop_db
+    lo = hi = p
+    gap = 0
+    for i in range(p - 1, -1, -1):
+        gap = 0 if on[i] else gap + 1
+        if gap > max_gap:
+            break
+        if on[i]:
+            lo = i
+    gap = 0
+    for i in range(p + 1, len(score)):
+        gap = 0 if on[i] else gap + 1
+        if gap > max_gap:
+            break
+        if on[i]:
+            hi = i
+    return float(MEL_CENTERS_HZ[lo]), float(MEL_CENTERS_HZ[hi]), float(MEL_CENTERS_HZ[p])
+
+
 def window_metrics(lm: np.ndarray, y: np.ndarray, t0: float, t1: float, floor_db: np.ndarray) -> dict:
     """Quality / signal metrics of one analysis window.
 
@@ -80,14 +112,7 @@ def window_metrics(lm: np.ndarray, y: np.ndarray, t0: float, t1: float, floor_db
     lowband = MEL_CENTERS_HZ < 600
     low_ratio = float(np.sum(pw[:, lowband]) / (np.sum(pw) + 1e-12))
     clip = float(np.mean(np.abs(ys) > 0.99))
-    # bands within 18 dB of the strongest rise: the dominant source's band, not the whole floor lift
-    active = band_ex > max(6.0, float(band_ex.max()) - 18.0)
-    if active.any():
-        idx = np.where(active)[0]
-        f_low, f_high = float(MEL_CENTERS_HZ[idx[0]]), float(MEL_CENTERS_HZ[idx[-1]])
-        peak = float(MEL_CENTERS_HZ[int(np.argmax(band_ex))])
-    else:
-        f_low = f_high = peak = None
+    f_low, f_high, peak = dominant_band(seg, floor_db) if band_ex.max() > 6.0 else (None, None, None)
     frame_ex = np.max(excess, axis=1)
     return {"rms_dbfs": round(20 * np.log10(rms), 2), "snr_db": round(snr, 2), "flatness": round(flat, 4),
             "low_ratio": round(low_ratio, 4), "clip_frac": round(clip, 5), "f_low": f_low, "f_high": f_high,

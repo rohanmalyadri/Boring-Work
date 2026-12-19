@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Contrib, EventDetail, Observation } from '../api'
+import type { ImageAnalysis, Contrib, EventDetail, Observation } from '../api'
 import { api, fmt, fmtHz } from '../api'
 import { OutcomeTag } from './Mark'
 
@@ -70,9 +70,11 @@ export function Evidence({ obs, e, onReviewed }: { obs: Observation; e: EventDet
   return (
     <aside className="panel evidence enter" aria-label="Evidence">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <OutcomeTag outcome={e.outcome} />
-        <h2 className="h-section" style={{ fontSize: 26 }}>{x.headline}{e.outcome === 'known' && <span className="muted" style={{ fontStyle: 'italic', fontWeight: 400, fontSize: 17 }}> {e.species_pred}</span>}</h2>
-        <p style={{ margin: 0, color: 'var(--muted)' }}>{x.reason}</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <OutcomeTag outcome={e.outcome} />
+          <span className="meta mono">{x.outcome_label}</span>
+        </div>
+        <p className="evidence-lead">{x.reason}</p>
       </div>
 
       <div className="metric-row" role="list">
@@ -102,9 +104,9 @@ export function Evidence({ obs, e, onReviewed }: { obs: Observation; e: EventDet
           <div className="k">{fmtHz(e.f_low)}–{fmtHz(e.f_high)}</div>
         </div>
         <div className="metric" role="listitem">
-          <div className="v">{e.rank ?? '—'}</div>
-          <div className="l">Review rank</div>
-          <div className="k">triage, not P(discovery)</div>
+          <div className="v">{fmt(e.priority)}</div>
+          <div className="l">Review priority</div>
+          <div className="k">triage score, not P(discovery)</div>
         </div>
       </div>
 
@@ -150,6 +152,7 @@ export function Evidence({ obs, e, onReviewed }: { obs: Observation; e: EventDet
               <figcaption>{p.attribution} · {p.license}{p.analysis ? '' : ' · image not analysed'}</figcaption>
             </figure>
           ))}
+          <PhotoEvidence e={e} a={obs.photos[0]?.analysis ?? null} />
         </section>
       )}
 
@@ -187,5 +190,35 @@ export function Evidence({ obs, e, onReviewed }: { obs: Observation; e: EventDet
         </div>
       )}
     </aside>
+  )
+}
+
+function PhotoEvidence({ e, a }: { e: EventDetail; a: ImageAnalysis | null }) {
+  if (!a || a.status !== 'ok') return null
+  const f = e.fusion
+  const name = (t: { common_name: string; species: string }) => t.common_name || t.species
+  const sharp = a.quality ? a.quality.sharpness : null
+  return (
+    <div className="photo-evidence">
+      {f && e.outcome !== 'unfamiliar' && (
+        <p className={`fuse ${f.conflict ? 'conflict' : f.agree ? 'agree' : ''}`}>
+          {f.conflict ? <><strong>Sound and photo disagree.</strong> The call points to {name(f.audio)}, the photo to {name(f.photo)}. Canopy shows both rather than averaging the conflict away.</>
+            : f.agree ? <><strong>Sound and photo agree</strong> on {name(f.audio)}.</>
+              : <><strong>Weak photo evidence.</strong> Photo leans to {name(f.photo)} ({f.photo.share.toFixed(2)}); sound to {name(f.audio)}.</>}
+          <span className="meta"> Fused (photo weight {f.photo_weight}, {f.weight_source}): {name(f.fused)}. {f.note}</span>
+        </p>
+      )}
+      {e.outcome !== 'known' && a.regional_top && (
+        <div>
+          <div className="meta" style={{ marginBottom: 6 }}>BioCLIP 2 on the photo, over the regional checklist — a lead for the reviewer, not a label:</div>
+          <ol className="leads">
+            {a.regional_top.slice(0, 3).map((t) => (
+              <li key={t.species}><span>{name(t)}</span> <span className="mono faint">{t.p.toFixed(2)}</span>{!t.in_library && <span className="tag o-ambiguous" style={{ marginLeft: 6 }}>not in library</span>}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {sharp !== null && sharp < 60 && <p className="meta">Photo is soft (edge variance {sharp.toFixed(0)}); treat it as weak evidence.</p>}
+    </div>
   )
 }

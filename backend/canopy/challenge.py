@@ -5,8 +5,8 @@ Supported challenges (only those the data supports are offered by the API):
   exclude_recordists : drop every event recorded by these recordists
   collapse_repeats   : keep one event per source observation (repeated clips of one event count once)
   mute_sources       : ignore linked evidence sources in the priority (e.g. "geo", "photo")
-The candidate pool is re-clustered with the same procedure as the build (PCA -> HDBSCAN on the
-self-supervised Audio-MAE space); the challenged cluster is matched to its best successor by
+The candidate pool is re-clustered with the same procedure as the build (PCA -> HDBSCAN in the
+discovery space that build.py selected on the calibration split); the challenged cluster is matched to its best successor by
 Jaccard overlap of the surviving members. A change demonstrates sensitivity, not causality.
 """
 from __future__ import annotations
@@ -70,7 +70,7 @@ def challenge(store, cluster_id: int, exclude_recordists: list[str], collapse_re
                   for cid, c in store.clusters.items()}
     rank_before = 1 + sum(p > before["priority"] for p in all_before.values())
 
-    lab = recluster(store.Xssl, pool)
+    lab = recluster(store.Xdisc, pool)
     survivors = set(members0) & set(pool)
     best, best_j = None, 0.0
     groups = {}

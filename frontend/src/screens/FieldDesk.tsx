@@ -8,17 +8,29 @@ import { navigate } from '../lib/router'
 
 const FILTERS: [string, string][] = [
   ['', 'All'],
+  ['import', 'My imports'],
   ['unfamiliar', 'Unfamiliar'],
   ['ambiguous', 'Ambiguous'],
   ['known', 'Known'],
   ['noise', 'Noise'],
 ]
 
-function queueTitle(i: EventSummary) {
+export function queueTitle(i: EventSummary) {
   if (i.outcome === 'known') return i.common_name || i.species_pred
-  if (i.outcome === 'unfamiliar') return i.cluster_recordists && i.cluster_recordists > 1 ? `Unfamiliar call · recurs ×${i.cluster_recordings}` : 'Unfamiliar call'
+  if (i.outcome === 'unfamiliar') {
+    if (i.cluster !== null && (i.cluster_recordists ?? 0) > 1) return `Recurring unfamiliar call · P${i.cluster}`
+    return 'Unfamiliar call'
+  }
   if (i.outcome === 'noise') return 'Environmental noise'
-  return 'Ambiguous event'
+  return 'Undecided — needs a listen'
+}
+
+function queueDetail(i: EventSummary) {
+  if (i.outcome === 'unfamiliar' && i.cluster !== null && (i.cluster_recordists ?? 0) > 1)
+    return `${i.cluster_recordings} recordings · ${i.cluster_recordists} recordists${i.nearest ? ` · nearest ${i.nearest.common_name || i.nearest.species} ${i.nearest.similarity.toFixed(2)}` : ''}`
+  if ((i.outcome === 'unfamiliar' || i.outcome === 'ambiguous') && i.nearest)
+    return `nearest library call: ${i.nearest.common_name || i.nearest.species} · similarity ${i.nearest.similarity.toFixed(2)}`
+  return i.explanation?.reason ?? ''
 }
 
 export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: Study | null; mode: 'desk' | 'inspect'; obsId: string | null; eventId: string | null; onImport: () => void }) {
@@ -31,7 +43,8 @@ export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: St
   const listRef = useRef<HTMLUListElement>(null)
 
   const loadQueue = useCallback(() => {
-    api.queue(filter, 150).then((q) => { setItems(q.items); setTotal(q.total) }).catch((e) => setErr(e.message))
+    const src = filter === 'import' ? 'import' : ''
+    api.queue(filter === 'import' ? '' : filter, 150, src).then((q) => { setItems(q.items); setTotal(q.total) }).catch((e) => setErr(e.message))
   }, [filter])
   useEffect(() => { loadQueue(); sessionStorage.setItem('canopy.filter', filter) }, [loadQueue, filter])
 
@@ -91,14 +104,14 @@ export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: St
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
           <button className="btn small" onClick={() => { const q = new URLSearchParams(); if (filter) q.set('f', filter); q.set('obs', obs.media.media_id); q.set('e', selected.event_id); navigate(`/?${q}`, { transition: true }) }}>← Review queue</button>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            {selected.rank && <span className="meta mono">rank {selected.rank} of {total}</span>}
+            {idx >= 0 && <span className="meta mono">{idx + 1} of {total.toLocaleString()} in queue</span>}
             <button className="btn small" disabled={!prev} onClick={() => prev && select(prev.media_id, prev.event_id, true)}>Previous</button>
             <button className="btn small" disabled={!next} onClick={() => next && select(next.media_id, next.event_id, true)}>Next</button>
           </div>
         </div>
         <div className="inspector">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Viewer obs={obs} selected={selected} onSelect={(e) => select(e.media_id, e.event_id, true)} height={360} />
+            <Viewer obs={obs} selected={selected} onSelect={(e) => select(e.media_id, e.event_id, true)} height={360} showReason={false} />
             {selected.outcome === 'unfamiliar' && selected.cluster !== null && (
               <div className="panel" style={{ padding: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                 <div>
@@ -122,11 +135,15 @@ export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: St
           <div className="hero-head enter-hero">
             <span className="eyebrow">{study ? `${study.name} · ${study.counts.review_recordings.toLocaleString()} recordings awaiting review` : 'Loading study'}</span>
             <h1 className="h-display">What deserves a second look?</h1>
-            {top && top.explanation && (
+            {study?.patterns && !filter && (
               <p className="line">
-                <strong>#1 · {queueTitle(top)}.</strong> {top.explanation.reason}
+                <strong>{study.patterns.recurring_across_recordists} unfamiliar patterns recur across independent recordists.</strong>{' '}
+                {top && top.outcome === 'unfamiliar' && top.cluster !== null
+                  ? <>The first, P{top.cluster}, was heard by {top.cluster_recordists} recordists in {top.cluster_recordings} recordings{top.nearest ? <>; its closest library call reaches only {top.nearest.similarity.toFixed(2)} similarity</> : null}.</>
+                  : <>Start at the top of the queue.</>}
               </p>
             )}
+            {filter && <p className="line"><strong>{total.toLocaleString()} {FILTERS.find(([k]) => k === filter)?.[1].toLowerCase()} items.</strong> Ranked by the same transparent priority.</p>}
           </div>
           {obs && selected ? (
             <div className="enter-hero" style={{ animationDelay: '80ms' }}>
@@ -146,7 +163,7 @@ export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: St
         <aside className="queue" aria-label="Ranked review queue">
           <div className="queue-head">
             <h2 className="h-card">Review queue</h2>
-            <span className="meta mono">{total.toLocaleString()} events</span>
+            <span className="meta mono">{total.toLocaleString()} items</span>
           </div>
           <div className="filters" role="group" aria-label="Filter by outcome">
             {FILTERS.map(([k, label]) => (
@@ -165,11 +182,11 @@ export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: St
                 onClick={() => select(i.media_id, i.event_id, false)}
                 onDoubleClick={() => select(i.media_id, i.event_id, true)}
               >
-                <span className="rk">{i.rank}</span>
+                <span className="rk">{i.position ?? i.rank}</span>
                 <div style={{ minWidth: 0 }}>
                   <div className="ttl">{queueTitle(i)}</div>
-                  <div className="sub"><OutcomeTag outcome={i.outcome} active={i.event_id === selected?.event_id} /> <span className="mono" style={{ marginLeft: 6 }}>{i.date ?? '—'} · {i.hour !== null && i.hour !== '' ? `${String(i.hour).padStart(2, '0')}h` : '--h'}</span></div>
-                  <div className="why">{i.explanation?.reason}</div>
+                  <div className="sub"><OutcomeTag outcome={i.outcome} active={i.event_id === selected?.event_id} /> <span className="mono" style={{ marginLeft: 6 }}>{i.role === 'import' ? 'imported' : `${i.date ?? '—'} · ${i.hour !== null && i.hour !== '' ? `${String(i.hour).padStart(2, '0')}h` : '--h'}`}</span></div>
+                  <div className="why">{queueDetail(i)}</div>
                   {i.review && <div className="reviewed">● {i.review.replaceAll('_', ' ')}</div>}
                 </div>
                 <div style={{ textAlign: 'right' }}>

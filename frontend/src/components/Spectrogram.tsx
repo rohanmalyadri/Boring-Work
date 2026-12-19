@@ -124,8 +124,16 @@ export function Spectrogram({ spec, events, selectedId, onSelect, playhead, onSe
             })}
             {sel && (
               <>
-                <text className="bound-label" x={x(sel.t0)} y="14" dx="4">{sel.t0.toFixed(2)} s</text>
-                <text className="bound-label" x={x(sel.t1)} y="14" dx="-4" textAnchor="end">{sel.t1.toFixed(2)} s</text>
+                {(sel.t1 - sel.t0) / dur > 0.22 ? (
+                  <>
+                    <text className="bound-label" x={x(sel.t0)} y="14" dx="4">{sel.t0.toFixed(2)} s</text>
+                    <text className="bound-label" x={x(sel.t1)} y="14" dx="-4" textAnchor="end">{sel.t1.toFixed(2)} s</text>
+                  </>
+                ) : sel.t0 / dur < 0.7 ? (
+                  <text className="bound-label" x={x(sel.t0)} y="14" dx="4">{sel.t0.toFixed(2)}–{sel.t1.toFixed(2)} s</text>
+                ) : (
+                  <text className="bound-label" x={x(sel.t1)} y="14" dx="-4" textAnchor="end">{sel.t0.toFixed(2)}–{sel.t1.toFixed(2)} s</text>
+                )}
                 {sel.f_high != null && <text className="bound-label" x={x(sel.t0)} y={y(Math.min(sel.f_high * 1.08, spec.fmax_hz))} dx="4" dy="-4">{fmtHz(sel.f_high)}</text>}
               </>
             )}

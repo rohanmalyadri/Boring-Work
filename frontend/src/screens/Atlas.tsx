@@ -83,7 +83,8 @@ export function Atlas({ clusterParam, focusParam }: { clusterParam: number | nul
 
   if (err) return <main className="page"><p role="alert">Could not load the atlas: {err}</p></main>
   const visible = data?.points.filter((p) => show[p.outcome]) ?? []
-  const clusterSorted = [...(data?.clusters ?? [])].sort((a, b) => b.mean_priority - a.mean_priority)
+  const clusterSorted = [...(data?.clusters ?? [])].sort((a, b) => (b.top_priority ?? b.mean_priority) - (a.top_priority ?? a.mean_priority))
+  const labelled = new Set(clusterSorted.slice(0, 10).map((c) => c.cluster_id))
 
   return (
     <main className="page" id="main">
@@ -134,6 +135,7 @@ export function Atlas({ clusterParam, focusParam }: { clusterParam: number | nul
                   })}
                   {focus && <circle cx={sx(focus.x)} cy={sy(focus.y)} r={14 / Math.sqrt(tf.k)} fill="none" stroke="#F4BB72" strokeWidth={1.2 / tf.k} />}
                   {data?.clusters.map((c) => {
+                    if (!labelled.has(c.cluster_id) && cid !== c.cluster_id && tf.k < 2.5) return null
                     const pts = data.points.filter((p) => p.cluster === c.cluster_id)
                     if (!pts.length) return null
                     const x = pts.reduce((s, p) => s + sx(p.x), 0) / pts.length
@@ -188,7 +190,7 @@ export function Atlas({ clusterParam, focusParam }: { clusterParam: number | nul
           {detail ? <ClusterPanel d={detail} onClose={() => pick(null)} /> : (
             <div className="panel" style={{ padding: 18 }}>
               <h2 className="h-card">Recurring unfamiliar patterns</h2>
-              <p className="meta" style={{ margin: '6px 0 12px' }}>HDBSCAN groups of unfamiliar calls in the self-supervised space, ordered by mean review priority. Outliers stay unclustered and visible in the queue.</p>
+              <p className="meta" style={{ margin: '6px 0 12px' }}>HDBSCAN groups of unfamiliar calls in the representation chosen on the calibration split, ordered by mean review priority. Outliers stay unclustered and visible in the queue.</p>
               <ul className="cluster-list">
                 {clusterSorted.map((c) => (
                   <li key={c.cluster_id}>
@@ -198,7 +200,7 @@ export function Atlas({ clusterParam, focusParam }: { clusterParam: number | nul
                         <span style={{ fontWeight: 600 }}>{c.n_recordings} recording{c.n_recordings === 1 ? '' : 's'} · {c.n_recordists} recordist{c.n_recordists === 1 ? '' : 's'}</span>
                         <div className="meta">near {c.nearest_library_species[0]?.common_name || c.nearest_library_species[0]?.species} · {c.n_events} events</div>
                       </span>
-                      <span className="mono faint">{fmt(c.mean_priority)}</span>
+                      <span className="mono faint">{fmt(c.top_priority ?? c.mean_priority)}</span>
                     </button>
                   </li>
                 ))}
@@ -254,7 +256,7 @@ function ClusterPanel({ d, onClose }: { d: ClusterDetail; onClose: () => void })
           })}
         </div>
         <dl className="kv">
-          <dt>Nearest library species</dt><dd style={{ fontFamily: 'var(--sans)' }}>{d.nearest_library_species.map((s) => s.common_name || s.species).join(', ')}</dd>
+          <dt>Nearest reference recordings</dt><dd style={{ fontFamily: 'var(--sans)' }}>{d.nearest_library_species.map((s) => s.common_name || s.species).join(', ')}</dd>
           <dt>Cohesion (events)</dt><dd>{fmt(d.cohesion)}</dd>
           <dt>Cohesion (background control)</dt><dd>{fmt(d.background_cohesion)}</dd>
           <dt>Dominant recordist share</dt><dd>{fmt(d.dominant_recordist_share)}</dd>

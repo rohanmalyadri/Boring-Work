@@ -12,17 +12,18 @@ interface Props {
   onSelect: (e: EventDetail) => void
   height?: number
   headline?: React.ReactNode
+  showReason?: boolean
   actions?: React.ReactNode
 }
 
 export function eventLabel(e: EventDetail) {
   if (e.outcome === 'known') return e.common_name || e.species_pred
-  if (e.outcome === 'unfamiliar') return 'Unfamiliar call'
+  if (e.outcome === 'unfamiliar') return e.cluster !== null && (e.cluster_recordists ?? 0) > 1 ? `Recurring unfamiliar call · P${e.cluster}` : 'Unfamiliar call'
   if (e.outcome === 'noise') return 'Environmental noise'
-  return 'Ambiguous event'
+  return 'Undecided — needs a listen'
 }
 
-export function Viewer({ obs, selected, onSelect, height = 300, headline, actions }: Props) {
+export function Viewer({ obs, selected, onSelect, height = 300, headline, actions, showReason = true }: Props) {
   const a = useAudio()
   const key = `obs:${obs.media.media_id}`
   const src = obs.media.audio_url
@@ -73,7 +74,7 @@ export function Viewer({ obs, selected, onSelect, height = 300, headline, action
         </div>
         {actions}
       </div>
-      {selected?.explanation && <p className="reason" style={{ margin: '0 18px 6px' }}>{selected.explanation.reason}</p>}
+      {showReason && selected?.explanation && <p className="reason" style={{ margin: '0 18px 6px' }}>{selected.explanation.reason}</p>}
       <Spectrogram
         spec={obs.spectrogram}
         events={specEvents}
@@ -170,7 +171,7 @@ function ActivityTrack({ obs, dur }: { obs: Observation; dur: number }) {
     <div style={{ margin: '0 18px 8px 56px' }} className="activity-wrap">
       <svg className="activity" viewBox={`0 0 ${dur} 1`} preserveAspectRatio="none" role="img" aria-label="Biological activity per 3-second window">
         {obs.activity.map((w, i) => (
-          <rect key={i} x={w.t0 + 0.75} width={1.5} y={1 - Math.max(0.04, w.bio)} height={Math.max(0.04, w.bio)} fill={w.bio > 0.1 ? 'rgba(167,217,173,0.55)' : 'rgba(171,186,178,0.18)'} />
+          <rect key={i} x={w.t0 + 0.9} width={1.2} y={1 - Math.max(0.06, w.bio)} height={Math.max(0.06, w.bio)} rx={0.3} fill={w.bio > 0.1 ? 'rgba(167,217,173,0.38)' : 'rgba(171,186,178,0.12)'} />
         ))}
       </svg>
     </div>

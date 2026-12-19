@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { api, fmt } from '../api'
 import { navigate } from '../lib/router'
 
@@ -12,8 +12,9 @@ interface V {
   methods: { id: string; name: string; desc: string }[]
   table: Row[]
   split: { summary: Record<string, Record<string, number>>; rules: string[] }
-  noise_resilience: { status: string; reason?: string; rows?: { condition: string; known_macro_f1: number; abstain: number; noise_like: number; n: number }[]; note?: string }
-  missing_modality: { status: string; reason?: string; rows?: { condition: string; macro_f1: number; n: number; note?: string }[] }
+  noise_resilience: { status: string; reason?: string; rows?: { condition: string; known_macro_f1: number; abstain: number; noise_like: number; false_known_unknowns?: number; n: number }[]; note?: string }
+  missing_modality: { status: string; reason?: string; rows?: { condition: string; accuracy: number; n: number; note?: string }[]; photo_weight?: number; conflicts_test?: number; unknown_photo_suggestion?: { n: number; top1: number | null; top5: number | null } }
+  camera_traps?: { status: string; reason?: string; rows?: { metric: string; value: number | null; n: number }[]; note?: string; n_images?: number; n_sequences?: number }
   clustering: { status: string; reason?: string; rows?: { space: string; ari: number; nmi: number; purity: number; n_clusters: number; clustered_frac: number; stability_ari: number; nmi_recordist: number }[]; n_events?: number; n_species?: number; note?: string }
   ranking: { status: string; reason?: string; rows?: { k: number; canopy: number; low_confidence: number; n_true: number }[]; note?: string }
   latency: Record<string, number | string>
@@ -91,9 +92,9 @@ export function Validation() {
           <h2 className="h-card">Noise resilience</h2>
           {v.noise_resilience.status === 'measured' ? (
             <>
-              <p className="meta">Test recordings of library species mixed with ESC-50 rain at fixed signal-to-noise ratios (derived test set, labelled as such).</p>
-              <table className="vtable"><thead><tr><th>Condition</th><th>Known macro F1</th><th>Abstain</th><th>Called noise</th><th>n</th></tr></thead>
-                <tbody>{v.noise_resilience.rows!.map((r) => <tr key={r.condition}><td>{r.condition}</td><td>{fmt(r.known_macro_f1)}</td><td>{fmt(r.abstain)}</td><td>{fmt(r.noise_like)}</td><td className="mono faint">{r.n}</td></tr>)}</tbody></table>
+              <p className="meta">Test recordings mixed with ESC-50 rain at fixed signal-to-noise ratios. A derived test set, labelled as such; the whole pipeline reruns on every noisy copy.</p>
+              <table className="vtable"><thead><tr><th>Condition</th><th>Known F1</th><th>Abstain</th><th>Called noise</th><th>Unknown → known</th><th>n</th></tr></thead>
+                <tbody>{v.noise_resilience.rows!.map((r) => <tr key={r.condition}><td>{r.condition}</td><td>{fmt(r.known_macro_f1)}</td><td>{fmt(r.abstain)}</td><td>{fmt(r.noise_like)}</td><td>{r.false_known_unknowns === undefined ? '—' : fmt(r.false_known_unknowns)}</td><td className="mono faint">{r.n}</td></tr>)}</tbody></table>
               {v.noise_resilience.note && <p className="meta">{v.noise_resilience.note}</p>}
             </>
           ) : <p className="muted">Not measured — {v.noise_resilience.reason}</p>}
@@ -127,13 +128,33 @@ export function Validation() {
           ) : <p className="muted">Not measured — {v.ranking.reason}</p>}
         </section>
         <section className="panel" style={{ gridColumn: 'span 6', padding: 22 }}>
-          <h2 className="h-card">Missing modality and latency</h2>
+          <h2 className="h-card">Sound + photo of the same observation</h2>
           {v.missing_modality.status === 'measured' ? (
-            <table className="vtable"><thead><tr><th>Input</th><th>Macro F1</th><th>n</th></tr></thead>
-              <tbody>{v.missing_modality.rows!.map((r) => <tr key={r.condition}><td>{r.condition}{r.note && <div className="meta">{r.note}</div>}</td><td>{fmt(r.macro_f1)}</td><td className="mono faint">{r.n}</td></tr>)}</tbody></table>
+            <>
+              <p className="meta">Test recordings of library species whose iNaturalist observation also carries a photo. Top-1 species accuracy when a modality is missing.</p>
+              <table className="vtable"><thead><tr><th>Input</th><th>Top-1 accuracy</th><th>n</th></tr></thead>
+                <tbody>{v.missing_modality.rows!.map((r) => <tr key={r.condition}><td>{r.condition}{r.note && <div className="meta">{r.note}</div>}</td><td>{fmt(r.accuracy)}</td><td className="mono faint">{r.n}</td></tr>)}</tbody></table>
+              {v.missing_modality.unknown_photo_suggestion && v.missing_modality.unknown_photo_suggestion.n > 0 && (
+                <p className="meta">For unfamiliar calls of held-out species with a photo, BioCLIP 2 over the regional checklist names the true species first in {fmt(v.missing_modality.unknown_photo_suggestion.top1 ?? 0)} and within its top five in {fmt(v.missing_modality.unknown_photo_suggestion.top5 ?? 0)} of {v.missing_modality.unknown_photo_suggestion.n} cases — a lead for the reviewer, never an automatic label.</p>
+              )}
+              {v.missing_modality.conflicts_test !== undefined && <p className="meta">Confident audio–photo disagreements in test: {v.missing_modality.conflicts_test} (shown as conflicts, not averaged away).</p>}
+            </>
           ) : <p className="muted">Fusion not measured — {v.missing_modality.reason}</p>}
+        </section>
+        <section className="panel" style={{ gridColumn: 'span 6', padding: 22 }}>
+          <h2 className="h-card">Camera traps — a separate image study</h2>
+          {v.camera_traps && v.camera_traps.status === 'measured' ? (
+            <>
+              <p className="meta">{v.camera_traps.n_images} SWG camera-trap images from {v.camera_traps.n_sequences} sequences (Vietnam and Laos). MegaDetector v6 finds the animal; BioCLIP 2 names it among the annotated species or abstains.</p>
+              <table className="vtable"><tbody>{v.camera_traps.rows!.map((r) => <tr key={r.metric}><td>{r.metric}</td><td>{r.value === null ? 'n/a' : fmt(r.value)}</td><td className="mono faint">{r.n}</td></tr>)}</tbody></table>
+              {v.camera_traps.note && <p className="meta">{v.camera_traps.note}</p>}
+            </>
+          ) : <p className="muted">Not measured — {v.camera_traps?.reason ?? 'image pipeline not run'}</p>}
+        </section>
+        <section className="panel" style={{ gridColumn: 'span 12', padding: 22 }}>
+          <h2 className="h-card">Latency on this host</h2>
           <dl className="kv" style={{ marginTop: 14 }}>
-            {Object.entries(v.latency).map(([k, x]) => <><dt key={k}>{k}</dt><dd key={k + 'v'}>{typeof x === 'number' ? fmt(x) : x}</dd></>)}
+            {Object.entries(v.latency).map(([k, x]) => <Fragment key={k}><dt>{k}</dt><dd>{typeof x === 'number' ? fmt(x) : x}</dd></Fragment>)}
           </dl>
         </section>
       </div>

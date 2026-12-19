@@ -46,24 +46,15 @@ def windows_of(y: np.ndarray, sr: int, seg_s: float, hop_s: float) -> tuple[np.n
     return np.stack(wins).astype(np.float32), spans
 
 
-def process(media_id: str, path: Path, force: bool = False) -> dict:
-    out_json = WORK / "audio" / f"{media_id}.json"
-    if out_json.exists() and not force:
-        return json.loads(out_json.read_text())
-    (WORK / "audio").mkdir(parents=True, exist_ok=True)
-    (WORK / "spec").mkdir(parents=True, exist_ok=True)
-    t0 = time.time()
+def analyse(y32: np.ndarray, y16: np.ndarray, spec_png: Path | None = None) -> tuple[dict, dict]:
+    """Analyse decoded audio (32 kHz for BirdNET and metrics, 16 kHz for Audio-MAE).
+    Returns the recording record (windows, events, spectrogram meta) and the arrays to cache."""
     bn = birdnet_audio()
-    y32 = decode_audio(path, 32000, max_seconds=MAX_SECONDS)
     if len(y32) < 3200:
         raise ValueError("fewer than 0.1 s of decodable audio")
-    peak = float(np.max(np.abs(y32)) + 1e-12)
-    dur = len(y32) / 32000.0
-
-    # --- spectrogram + recording noise floor
     lm = A.log_mel(y32)
     floor = np.percentile(lm, 20, axis=0)
-    spec_meta = A.render_spectrogram_png(lm, WORK / "spec" / f"{media_id}.png")
+    spec_meta = A.render_spectrogram_png(lm, spec_png) if spec_png is not None else {}
 
     # --- BirdNET windows
     wins, spans = windows_of(y32, 32000, 3.0, HOP_S)
@@ -74,7 +65,6 @@ def process(media_id: str, path: Path, force: bool = False) -> dict:
     topk_val = np.take_along_axis(preds, topk_idx, axis=1)
 
     # --- Audio-MAE tokens pooled per window
-    y16 = decode_audio(path, 16000, max_seconds=MAX_SECONDS)
     tok, sec_per = audiomae().patch_tokens(y16)
     emb_ssl = np.zeros((len(spans), 768), np.float32)
     for i, (a, b) in enumerate(spans):
@@ -94,24 +84,64 @@ def process(media_id: str, path: Path, force: bool = False) -> dict:
             "top": [[int(j), round(float(v), 4)] for j, v in zip(topk_idx[i], topk_val[i])],
             **wm[i],
         })
-
-    events = segment_events(win_rows, lm, floor)
     rec = {
-        "media_id": media_id,
-        "duration_analysed_s": round(dur, 3),
-        "peak_abs": round(peak, 4),
-        "spectrogram": {**spec_meta, "px_per_s": 100, "fmin_hz": A.FMIN, "fmax_hz": A.FMAX,
-                        "scale": "mel", "ticks": A.mel_ticks(), "url": f"/media/spec/{media_id}.png"},
+        "duration_analysed_s": round(len(y32) / 32000.0, 3),
+        "peak_abs": round(float(np.max(np.abs(y32)) + 1e-12), 4),
+        "spectrogram": spec_meta,
         "windows": win_rows,
-        "events": events,
+        "events": segment_events(win_rows, lm, floor),
         "models": {"acoustic": bn.version, "ssl": "Audio-MAE ViT-B/16 AS-2M SSL"},
-        "processing_s": round(time.time() - t0, 3),
     }
-    np.savez_compressed(WORK / "audio" / f"{media_id}.npz", emb_bn=emb_bn.astype(np.float16),
-                        emb_ssl=emb_ssl.astype(np.float16), preds_top=topk_idx.astype(np.int32),
-                        bio=bio_scores.max(axis=1).astype(np.float32))
+    arrays = {"emb_bn": emb_bn, "emb_ssl": emb_ssl, "preds_top": topk_idx.astype(np.int32),
+              "bio": bio_scores.max(axis=1).astype(np.float32)}
+    return rec, arrays
+
+
+def process(media_id: str, path: Path, force: bool = False) -> dict:
+    out_json = WORK / "audio" / f"{media_id}.json"
+    if out_json.exists() and not force:
+        return json.loads(out_json.read_text())
+    (WORK / "audio").mkdir(parents=True, exist_ok=True)
+    (WORK / "spec").mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    y32 = decode_audio(path, 32000, max_seconds=MAX_SECONDS)
+    y16 = decode_audio(path, 16000, max_seconds=MAX_SECONDS)
+    rec, arrays = analyse(y32, y16, WORK / "spec" / f"{media_id}.png")
+    rec["spectrogram"].update({"px_per_s": 100, "fmin_hz": A.FMIN, "fmax_hz": A.FMAX, "scale": "mel",
+                               "ticks": A.mel_ticks(), "url": f"/media/spec/{media_id}.png"})
+    rec = {"media_id": media_id, **rec, "processing_s": round(time.time() - t0, 3)}
+    np.savez_compressed(WORK / "audio" / f"{media_id}.npz", emb_bn=arrays["emb_bn"].astype(np.float16),
+                        emb_ssl=arrays["emb_ssl"].astype(np.float16), preds_top=arrays["preds_top"],
+                        bio=arrays["bio"])
     out_json.write_text(json.dumps(rec))
     return rec
+
+
+def event_band(lm: np.ndarray, floor: np.ndarray, t0: float, t1: float) -> tuple[float | None, float | None]:
+    seg = lm[int(t0 * 100): max(int(t1 * 100), int(t0 * 100) + 1)]
+    if seg.size == 0 or np.percentile(seg - floor[None, :], 90, axis=0).max() <= 6.0:
+        return None, None
+    lo, hi, _ = A.dominant_band(seg, floor)
+    return lo, hi
+
+
+def reband(media_id: str, path: Path) -> bool:
+    """Recompute window/event frequency bands and refined time bounds of a cached recording
+    with the current band estimator (no model inference). Returns True if the record changed."""
+    out_json = WORK / "audio" / f"{media_id}.json"
+    rec = json.loads(out_json.read_text())
+    y32 = decode_audio(path, 32000, max_seconds=MAX_SECONDS)
+    lm = A.log_mel(y32)
+    floor = np.percentile(lm, 20, axis=0)
+    for w in rec["windows"]:
+        m = A.window_metrics(lm, y32, w["t0"], w["t1"], floor)
+        w["f_low"], w["f_high"], w["peak_hz"] = m["f_low"], m["f_high"], m["peak_hz"]
+    for e in rec["events"]:
+        e["f_low"], e["f_high"] = event_band(lm, floor, e["t0_win"], e["t1_win"])
+        e["t0"], e["t1"] = A.refine_bounds(lm, floor, e["t0_win"], e["t1_win"], e["f_low"], e["f_high"])
+    rec["band_method"] = "dominant_band v2 (rise + level)"
+    out_json.write_text(json.dumps(rec))
+    return True
 
 
 def is_active(w: dict) -> bool:
@@ -147,10 +177,7 @@ def segment_events(win_rows: list[dict], lm: np.ndarray, floor: np.ndarray) -> l
     events = []
     for k, run in enumerate(runs):
         t0, t1 = run[0]["t0"], run[-1]["t1"]
-        fl = [w["f_low"] for w in run if w["f_low"] is not None]
-        fh = [w["f_high"] for w in run if w["f_high"] is not None]
-        f_low = float(np.median(fl)) if fl else None
-        f_high = float(np.median(fh)) if fh else None
+        f_low, f_high = event_band(lm, floor, t0, t1)
         rt0, rt1 = A.refine_bounds(lm, floor, t0, t1, f_low, f_high)
         events.append({
             "k": k, "windows": [w["i"] for w in run], "t0": rt0, "t1": rt1, "t0_win": t0, "t1_win": t1,

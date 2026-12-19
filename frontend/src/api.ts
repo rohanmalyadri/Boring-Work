@@ -49,6 +49,9 @@ export interface EventSummary {
   has_photo: boolean
   explanation?: Explanation
   review?: string | null
+  position?: number
+  pattern_more?: number
+  nearest?: { species: string; common_name: string; similarity: number } | null
 }
 
 export interface SpectrogramMeta {
@@ -91,10 +94,27 @@ export interface EventDetail extends EventSummary {
   quality: { snr_db: number; flatness: number; low_ratio: number; clip_frac: number; background_only: boolean }
   truth: { category: string; label: string | null; pool: string; common_name: string }
   baselines: { closed_set: string; msp: string }
+  fusion?: Fusion | null
 }
 
+export interface Taxon { species: string; common_name: string }
 export interface ImageAnalysis {
-  [k: string]: unknown
+  kind?: string
+  status?: string
+  quality?: { sharpness: number; brightness: number; contrast: number; saturation: number; width: number; height: number }
+  library_top?: (Taxon & { p: number })[]
+  regional_top?: (Taxon & { p: number; in_library: boolean })[]
+  model?: string
+}
+export interface Fusion {
+  audio: Taxon & { share: number }
+  photo: Taxon & { share: number }
+  fused: Taxon & { share: number }
+  agree: boolean
+  conflict: boolean
+  photo_weight: number
+  weight_source: string
+  note: string
 }
 
 export interface Observation {
@@ -129,6 +149,9 @@ export interface Study {
   region: string
   counts: Record<string, number>
   outcomes_review: Partial<Record<Outcome, number>>
+  outcomes_review_recordings?: Partial<Record<Outcome, number>>
+  patterns?: { total: number; recurring_across_recordists: number; discovery_space: string }
+  imports?: number
   thresholds: Record<string, string | number>
   build: Record<string, unknown>
   provenance: { dataset: string; scope: string; licence: string; url: string; fetch: string }[]
@@ -169,6 +192,7 @@ export interface ClusterCard {
   nearest_library_species: { species: string; common_name: string; n: number }[]
   source_labels: { species: string; common_name: string; n: number }[]
   mean_priority: number
+  top_priority?: number
   date_range: [string | null, string | null]
   quality_concerns: string[]
 }
@@ -223,7 +247,7 @@ async function j<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   study: () => j<Study>('/api/study'),
-  queue: (outcome = '', limit = 120) => j<{ items: EventSummary[]; total: number }>(`/api/queue?limit=${limit}&outcome=${outcome}`),
+  queue: (outcome = '', limit = 120, source = '') => j<{ items: EventSummary[]; total: number }>(`/api/queue?limit=${limit}&outcome=${outcome}&source=${source}`),
   observation: (id: string) => j<Observation>(`/api/observation/${encodeURIComponent(id)}`),
   atlas: () => j<{ points: AtlasPoint[]; clusters: ClusterCard[]; space: string; note: string }>('/api/atlas'),
   cluster: (id: number) => j<ClusterDetail>(`/api/cluster/${id}`),

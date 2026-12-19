@@ -28,6 +28,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
+from .scorer import Scorer, event_rows
 from .split import build_split
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,7 +46,6 @@ def load_events(manifest: pd.DataFrame, split: dict, labels_sci: list[str], excl
     """One row per detected event across all processed recordings."""
     rows, E_bn, E_ssl, recs = [], [], [], {}
     media = manifest.drop_duplicates("media_id").set_index("media_id")
-    lib_idx = None
     for p in sorted((WORK / "audio").glob("*.json")):
         mid = p.stem
         if mid not in media.index:
@@ -55,32 +55,10 @@ def load_events(manifest: pd.DataFrame, split: dict, labels_sci: list[str], excl
         wbn = npz["emb_bn"].astype(np.float32)
         wssl = npz["emb_ssl"].astype(np.float32)
         recs[mid] = rec
-        role = split["media"].get(mid, {})
-        # background control: the least active window of the recording
-        win = rec["windows"]
-        bg_i = int(np.argmin([w["snr_db"] + 50 * w["bio_max"] for w in win]))
-        n_ev = len(rec["events"])
-        for e in rec["events"]:
-            idx = e["windows"]
-            head: dict[int, float] = {}
-            for wi in idx:
-                for j, v in win[wi]["top"]:
-                    if v > head.get(j, 0):
-                        head[j] = v
-            allowed_bio = max([v for j, v in head.items() if j not in exclude_idx and j not in NONBIO], default=0.0)
-            rows.append({
-                "event_id": f"{mid}#e{e['k']}", "media_id": mid, "k": e["k"], "n_events_in_rec": n_ev,
-                "t0": e["t0"], "t1": e["t1"], "t0_win": e["t0_win"], "t1_win": e["t1_win"],
-                "f_low": e["f_low"], "f_high": e["f_high"], "n_windows": len(idx),
-                "snr_db": e["snr_db"], "flatness": e["flatness"], "low_ratio": e["low_ratio"],
-                "clip_frac": e["clip_frac"], "nonbio_max": e["nonbio_max"], "head_bio_allowed": allowed_bio,
-                "background_only": e["background_only"], "head": head,
-                "role": role.get("role", "unused"), "truth": role.get("truth", "unlabelled"),
-                "truth_label": role.get("label"), "pool": role.get("pool", ""),
-                "bg_window": bg_i,
-            })
-            E_bn.append(wbn[idx].mean(axis=0))
-            E_ssl.append(wssl[idx].mean(axis=0))
+        r, eb, es, bg_i = event_rows(mid, rec, wbn, wssl, split["media"].get(mid, {}), exclude_idx, NONBIO)
+        rows += r
+        E_bn += eb
+        E_ssl += es
         recs[mid]["_bg_bn"] = wbn[bg_i]
         recs[mid]["_bg_ssl"] = wssl[bg_i]
     ev = pd.DataFrame(rows)
@@ -88,6 +66,7 @@ def load_events(manifest: pd.DataFrame, split: dict, labels_sci: list[str], excl
 
 
 NONBIO: set[int] = set()
+BIO_ABLATION: dict = {}
 
 
 def primary_events(ev: pd.DataFrame) -> pd.Series:
@@ -194,6 +173,16 @@ def build() -> dict:
     bio_clf = LogisticRegression(C=0.5, max_iter=3000, class_weight="balanced").fit(
         bio_scaler.transform(Xb_all[bio_train]), lib_known[bio_train].astype(int))
     p_bio_raw = bio_clf.predict_proba(bio_scaler.transform(Xb_all))[:, 1]
+    # ablation (calibration): does the self-supervised part of the evidence model add signal?
+    cal_y_bio = (ev.truth[cal] != "noise").astype(int).values
+    no_ssl_cols = np.r_[0:Xbn.shape[1], Xbn.shape[1] + Xssl.shape[1]:Xb_all.shape[1]]
+    sc2 = StandardScaler().fit(Xb_all[bio_train][:, no_ssl_cols])
+    clf2 = LogisticRegression(C=0.5, max_iter=3000, class_weight="balanced").fit(sc2.transform(Xb_all[bio_train][:, no_ssl_cols]), lib_known[bio_train].astype(int))
+    BIO_ABLATION.clear()
+    BIO_ABLATION.update({
+        "with_ssl": float(roc_auc_score(cal_y_bio, p_bio_raw[cal])),
+        "without_ssl": float(roc_auc_score(cal_y_bio, clf2.predict_proba(sc2.transform(Xb_all[cal][:, no_ssl_cols]))[:, 1])),
+    })
     # Platt recalibration on the calibration split (biological = known + unknown_bio)
     cal_bio_y = (ev.truth[cal] != "noise").astype(int).values
     platt = LogisticRegression(C=1e3, max_iter=2000).fit(np.log(p_bio_raw[cal] + 1e-6)[:, None] - np.log(1 - p_bio_raw[cal] + 1e-6)[:, None], cal_bio_y)
@@ -242,7 +231,7 @@ def build() -> dict:
         pred_lab = cls_arr[top][mask]
         km = tr == "known"
         y_pred_known = np.where((o == "known"), pred_lab, "__abstain__")
-        f_known = f1_score(lab[km], y_pred_known[km], average="macro", labels=classes, zero_division=0) if km.any() else 0
+        f_known = f1_score(lab[km], y_pred_known[km], average="macro", labels=sorted(set(lab[km])), zero_division=0) if km.any() else 0
         um = tr == "unknown_bio"
         tp = ((o == "unfamiliar") & um).sum()
         prec = tp / max((o == "unfamiliar").sum(), 1)
@@ -294,6 +283,24 @@ def build() -> dict:
             best_msp = (f, tau)
     tau_msp = float(best_msp[1])
     base_msp = np.where(p_top >= tau_msp, "known", "unfamiliar").astype(object)
+
+    # ---------------- freeze the decision model and verify it reproduces these decisions exactly
+    self_pos = np.full(len(ev), -1)
+    self_pos[ref_ids] = np.arange(len(ref_ids))
+    scorer = Scorer(
+        library=list(library), cls_arr=cls_arr, head_cols=[lib_idx[c] for c in cls_arr],
+        exclude_idx=set(map(int, exclude_idx)), nonbio=set(NONBIO), rec_choice=choice, rec_clf=clf,
+        alpha=float(best_alpha), ssl_scaler=ssl_scaler, ref_rows=ref_ids, R_bn=Xbn[ref_ids], R_ssl=Xssl[ref_ids],
+        bio_scaler=bio_scaler, bio_clf=bio_clf, platt=platt, nov_choice=nov_choice,
+        med_bn=float(np.median(nov_bn[ref_mask])), med_ssl=float(np.median(nov_ssl[ref_mask])),
+        ref_nov_sorted=ref_nov, corr_clf=corr_clf,
+        th={"t_bio": t_bio, "t_strong": t_strong, "t_nov": float(t_nov), "gap": float(t_gap), "t_known": float(t_known)})
+    chk = scorer.score(ev, Ebn, Essl, self_pos)
+    agree = float((chk["outcome"] == outcome).mean())
+    if agree < 0.999:
+        raise RuntimeError(f"frozen scorer disagrees with build decisions ({agree:.4f})")
+    scorer.save()
+    np.savez_compressed(WORK / "study_probs.npz", P=chk["Pmix"].astype(np.float32), classes=np.array([str(c) for c in cls_arr]))
 
     ev["species_pred"] = cls_arr[top]
     ev["p_top"] = p_top
@@ -354,7 +361,7 @@ def build() -> dict:
     persist(ev, recs, manifest, tax, clusters, layout, Xbn, Xssl, nn_bn, sim_bn, nn_ssl, sim_ssl, thresholds, {
         "recogniser_choice": choice, "recogniser_cal_macro_f1": rec_scores, "head_blend_alpha": best_alpha,
         "novelty_choice": nov_choice, "novelty_cal_auroc": nov_auc, "tau_msp": tau_msp,
-        "discovery": DISCOVERY_INFO,
+        "discovery": DISCOVERY_INFO, "scorer_agreement": agree, "bio_cal_auroc": BIO_ABLATION,
         "cal_objective": dict(zip(["mean", "known_macro_f1", "unknown_f1", "noise_rejection", "committed_precision"], map(float, cal_obj))),
         "classes": classes, "build_seconds": round(time.time() - t_start, 1),
         "models": {"acoustic": bn.version, "ssl": "Audio-MAE ViT-B/16 (AudioSet-2M, self-supervised)", "geo": geo.name},
@@ -502,6 +509,9 @@ def persist(ev, recs, manifest, tax, clusters, layout, Xbn, Xssl, nn_bn, sim_bn,
         con = sqlite3.connect(DB)
     else:
         con = sqlite3.connect(DB)
+    from .imports import clear_imports
+
+    clear_imports(con)  # imported rows are tied to the previous study's row ids
     con.execute("CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT, action TEXT, note TEXT, created_at TEXT, undone INTEGER DEFAULT 0)")
     out = ev.copy()
     out["layout_x"] = [layout.get(i, (None, None))[0] for i in range(len(ev))]
@@ -524,7 +534,8 @@ def persist(ev, recs, manifest, tax, clusters, layout, Xbn, Xssl, nn_bn, sim_bn,
     con.execute("INSERT INTO meta VALUES (?, ?)", ("build", json.dumps(meta)))
     con.commit()
     con.close()
-    np.savez_compressed(WORK / "study_arrays.npz", Xbn=Xbn.astype(np.float16), Xssl=Xssl.astype(np.float16))
+    np.savez_compressed(WORK / "study_arrays.npz", Xbn=Xbn.astype(np.float16), Xssl=Xssl.astype(np.float16),
+                        discovery_space=np.array(DISCOVERY_INFO.get("space_choice", "ssl_audiomae")))
     # recording-level JSON is already on disk; strip numpy helpers
     print(json.dumps({"events": len(ev), "clusters": len(clusters), "thresholds": thresholds,
                       "meta": {k: v for k, v in meta.items() if k != "classes"}}, indent=1, default=str))

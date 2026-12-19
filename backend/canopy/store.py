@@ -15,6 +15,7 @@ from .explain import explain
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "data" / "work"
 DB = WORK / "canopy.sqlite"
+REVIEW_ROLES = ("cal", "test", "import")  # what the reviewer sees in the queue; library = references only
 
 
 def _short(rec: str) -> str:
@@ -39,6 +40,14 @@ class Store:
         self.ev = pd.read_sql("SELECT * FROM events", con)
         self.media = pd.read_sql("SELECT * FROM media", con).set_index("media_id")
         self.tax = pd.read_sql("SELECT * FROM taxonomy", con)
+        try:
+            imp = pd.read_sql("SELECT * FROM imports", con)
+            imp_media = pd.read_sql("SELECT * FROM import_media", con).set_index("media_id")
+        except Exception:
+            imp, imp_media = None, None
+        if imp is not None and len(imp):
+            self.ev = pd.concat([self.ev, imp], ignore_index=True)
+            self.media = pd.concat([self.media, imp_media[~imp_media.index.isin(self.media.index)]])
         meta = dict(con.execute("SELECT key, value FROM meta").fetchall())
         self.thresholds = json.loads(meta["thresholds"])
         self.build = json.loads(meta["build"])
@@ -62,13 +71,22 @@ class Store:
         arr = np.load(WORK / "study_arrays.npz")
         self.Xssl = arr["Xssl"].astype(np.float32)
         self.Xbn = arr["Xbn"].astype(np.float32)
+        ia = WORK / "import_arrays.npz"
+        if imp is not None and len(imp) and ia.exists():
+            a2 = np.load(ia)
+            n = len(self.Xbn)
+            if int(a2["rows"].min()) == n and len(a2["rows"]) == int(a2["rows"].max()) - n + 1:
+                self.Xbn = np.vstack([self.Xbn, a2["Xbn"].astype(np.float32)])
+                self.Xssl = np.vstack([self.Xssl, a2["Xssl"].astype(np.float32)])
+        self.discovery_space = str(arr["discovery_space"]) if "discovery_space" in arr.files else "ssl_audiomae"
+        self.Xdisc = self.Xbn if self.discovery_space == "birdnet_embedding" else self.Xssl
         self.ev["recordist"] = self.ev.media_id.map(self.media.recordist)
         self.ev["site_id"] = self.ev.media_id.map(self.media.site_id)
         self.ev["date"] = self.ev.media_id.map(self.media.date)
         self.ev["hour"] = self.ev.media_id.map(self.media.hour)
         self.ev["dataset"] = self.ev.media_id.map(self.media.dataset)
         self.ev["obs_id"] = self.ev.media_id.map(self.media.event_id)
-        review = self.ev[self.ev.role.isin(["cal", "test"])].sort_values("priority", ascending=False)
+        review = self.ev[self.ev.role.isin(REVIEW_ROLES)].sort_values("priority", ascending=False)
         self.rank_of = {int(r): i + 1 for i, r in enumerate(review.row)}
         photos = self.media[(self.media.modality == "image") & (self.media.dataset == "inat_south_india")]
         self.photos_by_obs = photos.reset_index().groupby("event_id").media_id.apply(list).to_dict()
@@ -76,6 +94,26 @@ class Store:
         ip = WORK / "image_results.json"
         if ip.exists():
             self.image_results = json.loads(ip.read_text())
+        # audio posteriors over library species (frozen model) and photo posteriors (BioCLIP 2)
+        self.P_audio, self.P_classes, self.P_photo = None, [], {}
+        sp = WORK / "study_probs.npz"
+        if sp.exists():
+            a = np.load(sp)
+            self.P_audio, self.P_classes = a["P"], [str(c) for c in a["classes"]]
+        ia = WORK / "image_arrays.npz"
+        if ia.exists() and self.P_classes:
+            b = np.load(ia)
+            lib = [str(x) for x in b["library"]]
+            if set(lib) == set(self.P_classes):
+                order = [lib.index(c) for c in self.P_classes]
+                self.P_photo = {str(i): p[order] for i, p in zip(b["photo_ids"], b["photo_P_lib"])}
+        self.photo_weight, self.photo_weight_source = 1.0, "default (fusion not yet evaluated)"
+        vp = WORK / "validation.json"
+        if vp.exists():
+            mm = json.loads(vp.read_text()).get("missing_modality", {})
+            if mm.get("status") == "measured":
+                self.photo_weight = float(mm["photo_weight"])
+                self.photo_weight_source = f"fitted on {mm.get('n_cal')} calibration recordings"
 
     # ------------------------------------------------------------------ helpers
     @lru_cache(maxsize=4096)
@@ -104,9 +142,33 @@ class Store:
             "cluster_recordists": cl["n_recordists"] if cl else None,
             "role": r["role"], "has_photo": r.get("obs_id") in self.photos_by_obs,
         }
+        nr = r.get("nearest_refs") or []
+        nearest = None
+        if nr:
+            j = int(nr[0][0])
+            if j in self.ev.index:
+                nearest = self.ev.at[j, "truth_label"]
         if with_reason:
-            d["explanation"] = explain(r, self.thresholds, cl, self.common)
+            d["explanation"] = explain(r, self.thresholds, cl, self.common, nearest)
         return d
+
+    def fusion(self, row_id: int, photo_ids: list[str]) -> dict | None:
+        """Late fusion of the event's audio posterior with the same observation's photo(s)."""
+        ph = [self.P_photo[p] for p in photo_ids if p in self.P_photo]
+        if self.P_audio is None or row_id >= len(self.P_audio) or not ph:
+            return None
+        pa = self.P_audio[row_id].astype(np.float64)
+        pi = np.mean(ph, axis=0).astype(np.float64)
+        lf = np.log(pa + 1e-6) + self.photo_weight * np.log(pi + 1e-6)
+        pf = np.exp(lf - lf.max())
+        pf /= pf.sum()
+        ia, ii, iff = int(pa.argmax()), int(pi.argmax()), int(pf.argmax())
+        nm = lambda i: {"species": self.P_classes[i], "common_name": self.common.get(self.P_classes[i], "")}
+        return {"audio": {**nm(ia), "share": round(float(pa[ia]), 3)}, "photo": {**nm(ii), "share": round(float(pi[ii]), 3)},
+                "fused": {**nm(iff), "share": round(float(pf[iff]), 3)}, "agree": bool(ia == ii),
+                "conflict": bool(ia != ii and pa[ia] > 0.5 and pi[ii] > 0.5), "photo_weight": self.photo_weight,
+                "weight_source": self.photo_weight_source,
+                "note": "Shares are classifier outputs over library species, not calibrated probabilities."}
 
     def reference(self, row_id: int, sim: float) -> dict:
         r = self.ev.loc[row_id]

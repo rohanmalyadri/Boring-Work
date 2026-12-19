@@ -89,6 +89,52 @@ def cmd_process_audio(args) -> None:
     print(f"done; {len(errs)} errors")
 
 
+def cmd_reband(args) -> None:
+    """Recompute frequency bands / refined bounds of cached recordings (no model inference)."""
+    from .process_audio import reband
+
+    m = pd.read_csv(MANIFEST)
+    a = m[m.modality == "audio"].drop_duplicates("media_id")
+    if args.shards > 1:
+        a = a.iloc[args.shard::args.shards]
+    t, n = time.time(), 0
+    for r in a.itertuples():
+        if not (WORK / "audio" / f"{r.media_id}.json").exists():
+            continue
+        try:
+            reband(r.media_id, ROOT / r.path)
+            n += 1
+        except Exception as e:
+            print("reband error", r.media_id, e)
+        if n % 200 == 0:
+            print(f"reband {n} {time.time() - t:.0f}s", flush=True)
+    print(f"reband done: {n} recordings")
+
+
+def cmd_process_images(args) -> None:
+    from .process_images import run
+
+    run()
+
+
+def cmd_build(args) -> None:
+    from .build import build
+
+    build()
+
+
+def cmd_evaluate(args) -> None:
+    from .evaluate import run
+
+    run(fast=args.fast)
+
+
+def cmd_serve(args) -> None:
+    import uvicorn
+
+    uvicorn.run("canopy.api:app", host=args.host, port=args.port)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="canopy")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -99,8 +145,19 @@ def main(argv=None) -> None:
     p.add_argument("--shards", type=int, default=1)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--dataset", default="")
+    sub.add_parser("process-images")
+    p = sub.add_parser("reband")
+    p.add_argument("--shard", type=int, default=0)
+    p.add_argument("--shards", type=int, default=1)
+    sub.add_parser("build")
+    p = sub.add_parser("evaluate")
+    p.add_argument("--fast", action="store_true", help="skip the noise-mixing robustness experiment")
+    p = sub.add_parser("serve")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
     args = ap.parse_args(argv)
-    {"audit": cmd_audit, "process-audio": cmd_process_audio}[args.cmd](args)
+    {"audit": cmd_audit, "process-audio": cmd_process_audio, "process-images": cmd_process_images, "reband": cmd_reband,
+     "build": cmd_build, "evaluate": cmd_evaluate, "serve": cmd_serve}[args.cmd](args)
 
 
 if __name__ == "__main__":

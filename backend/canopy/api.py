@@ -13,12 +13,13 @@ import uuid
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from .store import DB, ROOT, WORK, Store, _short
+from .store import DB, REVIEW_ROLES, ROOT, WORK, Store, _short
 
 app = FastAPI(title="Canopy", version="0.1")
 STORE: Store | None = None
@@ -42,6 +43,10 @@ def clean(o):
         return None if np.isnan(o) else float(o)
     if isinstance(o, (np.integer,)):
         return int(o)
+    if isinstance(o, np.bool_):
+        return bool(o)
+    if isinstance(o, np.ndarray):
+        return clean(o.tolist())
     if isinstance(o, float) and o != o:
         return None
     return o
@@ -54,6 +59,7 @@ def study():
     ev = s.ev
     review = ev[ev.role.isin(["cal", "test"])]
     m = s.media
+    recurring = [c for c in s.clusters.values() if c.get("n_recordists", 1) >= 2]
     val = {}
     vp = WORK / "validation.json"
     if vp.exists():
@@ -72,6 +78,10 @@ def study():
             "photos": int((m.modality == "image").sum()),
         },
         "outcomes_review": review.outcome.value_counts().to_dict(),
+        "outcomes_review_recordings": review[review.primary == 1].outcome.value_counts().to_dict(),
+        "patterns": {"total": len(s.clusters), "recurring_across_recordists": len(recurring),
+                     "discovery_space": s.discovery_space},
+        "imports": int((ev.role == "import").sum()),
         "thresholds": s.thresholds,
         "build": {k: v for k, v in s.build.items() if k != "classes"},
         "provenance": provenance(),
@@ -99,9 +109,14 @@ def provenance():
 
 # ---------------------------------------------------------------------------------------- queue
 @app.get("/api/queue")
-def queue(outcome: str = "", limit: int = 200, site: str = "", recordist: str = "", status: str = ""):
+def queue(outcome: str = "", limit: int = 200, site: str = "", recordist: str = "", status: str = "", source: str = "",
+          group: int = 1):
+    """Ranked review queue. group=1 (default): one item per recording (its highest-priority event),
+    and one item per unfamiliar pattern (its highest-priority recording), with the hidden count."""
     s = store()
-    ev = s.ev[s.ev.role.isin(["cal", "test"])]
+    ev = s.ev[s.ev.role.isin(REVIEW_ROLES)]
+    if source == "import":
+        ev = ev[ev.role == "import"]
     if outcome:
         ev = ev[ev.outcome.isin(outcome.split(","))]
     if site:
@@ -110,12 +125,27 @@ def queue(outcome: str = "", limit: int = 200, site: str = "", recordist: str = 
     rv = reviews_latest()
     if status:
         ev = ev[ev.event_id.map(lambda e: rv.get(e, "unreviewed")).isin(status.split(","))]
+    hidden: dict[str, int] = {}
+    if group:
+        ev = ev.drop_duplicates("media_id")
+        key = np.where((ev.outcome == "unfamiliar") & (ev.cluster != -1), "c" + ev.cluster.astype(str), "m" + ev.media_id)
+        ev = ev.assign(qgroup=key)
+        sizes = ev.qgroup.value_counts()
+        ev = ev.drop_duplicates("qgroup")
+        hidden = {e: int(sizes[g]) - 1 for e, g in zip(ev.event_id, ev.qgroup) if sizes[g] > 1}
     items = []
-    for _, r in ev.head(limit).iterrows():
+    for pos, (_, r) in enumerate(ev.head(limit).iterrows()):
         d = s.event_summary(r)
         d["review"] = rv.get(r.event_id)
+        d["position"] = pos + 1
+        d["pattern_more"] = hidden.get(r.event_id, 0)
+        if r.nearest_refs:
+            sp = s.ev.at[int(r.nearest_refs[0][0]), "truth_label"]
+            d["nearest"] = {"species": sp, "common_name": s.common.get(sp, ""), "similarity": round(float(r.nearest_refs[0][1]), 3)}
+        else:
+            d["nearest"] = None
         items.append(d)
-    return clean({"items": items, "total": int(len(ev))})
+    return clean({"items": items, "total": int(len(ev)), "grouped": bool(group)})
 
 
 # ---------------------------------------------------------------------------------------- observation
@@ -144,6 +174,7 @@ def observation(media_id: str):
         d["truth"] = {"category": r.truth, "label": r.truth_label, "pool": r.pool,
                       "common_name": s.common.get(r.truth_label, "") if isinstance(r.truth_label, str) else ""}
         d["baselines"] = {"closed_set": r.species_pred, "msp": r.base_msp}
+        d["fusion"] = s.fusion(int(r.row), s.photos_by_obs.get(m.event_id, [])) if r.role != "import" else None
         events.append(d)
     photos = []
     for pid in s.photos_by_obs.get(m.event_id, []):
@@ -216,14 +247,17 @@ def atlas():
                     "cluster": int(r.cluster) if r.cluster != -1 else None, "recordist": _short(r.recordist),
                     "site_id": r.site_id, "date": r.date, "dataset": r.dataset, "priority": r.priority})
     return clean({"points": pts, "clusters": [cluster_card(s, c) for c in sorted(s.clusters)],
-                  "space": "Audio-MAE self-supervised embedding (frozen), UMAP to 2-D for display",
+                  "space": ("BirdNET embedding" if s.discovery_space == "birdnet_embedding" else "Audio-MAE self-supervised embedding")
+                           + " (chosen on the calibration split), UMAP to 2-D for display only",
                   "note": "Distance shows similarity of learned sound representations, not geographic distance."})
 
 
 def cluster_card(s: Store, cid: int) -> dict:
     c = s.clusters[cid]
     mem = s.ev.loc[c["members"]]
-    preds = mem.species_pred.value_counts()
+    # nearest reference recording of each member (kNN in the BirdNET space), as in the queue
+    near = [s.ev.at[int(nr[0][0]), "truth_label"] for nr in mem.nearest_refs if nr]
+    preds = pd.Series(near).value_counts() if near else mem.species_pred.value_counts()
     truth = mem.truth_label.value_counts()
     return {"cluster_id": cid, "n_events": c["n_events"], "n_recordings": c["n_recordings"],
             "n_recordists": c.get("n_recordists"), "recordists": [_short(x) for x in c.get("recordists", [])],
@@ -234,6 +268,7 @@ def cluster_card(s: Store, cid: int) -> dict:
             "nearest_library_species": [{"species": k, "common_name": s.common.get(k, ""), "n": int(v)} for k, v in preds.head(3).items()],
             "source_labels": [{"species": k, "common_name": s.common.get(k, ""), "n": int(v)} for k, v in truth.head(4).items()],
             "mean_priority": round(float(mem.priority.mean()), 4),
+            "top_priority": round(float(mem.priority.max()), 4),
             "date_range": [mem.date.min(), mem.date.max()],
             "quality_concerns": quality_concerns(c, mem)}
 
@@ -426,6 +461,14 @@ async def import_files(files: list[UploadFile] = File(...)):
         with open(dest, "wb") as out:
             shutil.copyfileobj(f.file, out, length=1 << 20)
     rows = audit_folder(root)
+    # byte-identical to a recording already in the study? (SHA-256 index from the study audit)
+    ap = WORK / "audit.json"
+    if ap.exists():
+        known = {r["sha256"]: r["path"] for r in json.loads(ap.read_text()).get("rows", []) if r.get("sha256")}
+        for r in rows:
+            if r.status == "usable" and r.sha256 in known:
+                r.status, r.duplicate_of = "duplicate", known[r.sha256]
+                r.reason = f"byte-identical to a study file ({Path(known[r.sha256]).name}); not re-analysed"
     summary = summarise(rows)
     IMPORTS[job] = {"job": job, "state": "audited", "audit": summary, "processed": []}
     threading.Thread(target=_process_import, args=(job, root, rows), daemon=True).start()
@@ -433,6 +476,7 @@ async def import_files(files: list[UploadFile] = File(...)):
 
 
 def _process_import(job: str, root: Path, rows) -> None:
+    from .imports import score_and_store
     from .process_audio import process
 
     IMPORTS[job]["state"] = "processing"
@@ -442,10 +486,15 @@ def _process_import(job: str, root: Path, rows) -> None:
         mid = f"imp_{job}_{Path(r.path).stem}"[:60]
         try:
             rec = process(mid, root / r.path)
+            scored = score_and_store(mid, str((root / r.path).relative_to(ROOT)), Path(r.path).name, job,
+                                     float(store().build.get("tau_msp", 0.5)))
             IMPORTS[job]["processed"].append({"file": r.path, "media_id": mid, "events": len(rec["events"]),
-                                              "duration_s": rec["duration_analysed_s"], "state": "processed"})
+                                              "duration_s": rec["duration_analysed_s"], "state": "scored",
+                                              "outcomes": scored["outcomes"], "top_event": scored["top"]})
         except Exception as e:
             IMPORTS[job]["processed"].append({"file": r.path, "state": "error", "reason": str(e)[:160]})
+    global STORE
+    STORE = None  # next request reloads the study including the new rows
     IMPORTS[job]["state"] = "done"
 
 
@@ -509,6 +558,8 @@ if DIST.exists():
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str):
+        if path.startswith(("api/", "media/")):
+            raise HTTPException(404)  # never answer an unknown API or media path with the app shell
         f = DIST / path
         if path and f.is_file() and DIST in f.resolve().parents:
             return FileResponse(f)
