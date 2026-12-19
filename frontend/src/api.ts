@@ -231,6 +231,55 @@ export interface ChallengeResult {
   after_members: number[]
 }
 
+export interface TrendBin { bin: number; recordings: number; known_share: number | null; unfamiliar_share: number | null; noise_share: number | null }
+export interface SpeciesRow { species: string; total: number; per100: (number | null)[]; counts: number[] }
+export interface Trends {
+  status: 'measured' | 'not_measured'
+  reason?: string
+  scope: string
+  diel: TrendBin[]
+  monthly: TrendBin[]
+  species_diel: { bins: number[]; rows: SpeciesRow[] }
+  species_monthly: { bins: number[]; rows: SpeciesRow[] }
+  species_names: Record<string, string>
+  cooccurrence: { a: string; b: string; a_name: string; b_name: string; together: number; a_total: number; b_total: number; pmi: number }[]
+  cells: { site_id: string; lat: number | null; lon: number | null; recordings: number; richness: number; rarefied_richness: number | null; unfamiliar_share: number; noise_share: number; geo_missing: number | null }[]
+  correlations: { x: string; y: string; rho: number | null; lo: number | null; hi: number | null; n: number; why: string; verdict: string }[]
+  min_cell_recordings: number
+  caveats: string[]
+}
+
+export interface CameraItem {
+  media_id: string
+  url: string
+  sequence: string
+  camera: string
+  datetime: string | null
+  hour: number | null
+  decision: 'empty' | 'named' | 'animal_unnamed'
+  label: string
+  animal_conf: number
+  species_top: { label: string; name: string; p: number }[]
+  boxes: { cls: string; conf: number; xyxy_norm: [number, number, number, number] }[]
+  crop_area_frac: number | null
+  sharpness: number | null
+  annotation: string | null
+  attribution: string
+  license: string
+}
+export interface CameraGallery {
+  thresholds: { t_detection: number; t_name: number; fitted: boolean }
+  counts: Partial<Record<CameraItem['decision'], number>>
+  named_species: Record<string, number>
+  animal_by_hour: Record<string, number>
+  n_images: number
+  n_sequences: number
+  n_cameras: number
+  note: string
+  evaluation: { rows: { metric: string; value: number | null; n: number }[]; note: string } | null
+  items: CameraItem[]
+}
+
 async function j<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init)
   if (!r.ok) {
@@ -257,6 +306,8 @@ export const api = {
   review: (event_id: string, action: string) =>
     j<{ id: number; event_id: string; action: string; note: string }>('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event_id, action }) }),
   undo: (id: number) => j<{ id: number; undone: boolean }>(`/api/reviews/${id}/undo`, { method: 'POST' }),
+  trends: () => j<Trends>('/api/trends'),
+  cameraTraps: () => j<CameraGallery>('/api/camera-traps'),
   validation: () => j<Record<string, unknown>>('/api/validation'),
   audit: () => j<Record<string, unknown>>('/api/audit'),
   importFiles: (files: File[]) => {

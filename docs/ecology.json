@@ -1,0 +1,956 @@
+{
+ "status": "measured",
+ "scope": "1,692 recordings that Canopy analysed blind (calibration and test splits), 168 site cells of 0.25\u00b0. Opportunistic citizen-science effort: rates are per recording in the same bin, never raw counts.",
+ "diel": [
+  {
+   "bin": 0,
+   "recordings": 9,
+   "known_share": 0.6667,
+   "unfamiliar_share": 0.5556,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 1,
+   "recordings": 6,
+   "known_share": 0.5,
+   "unfamiliar_share": 0.8333,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 2,
+   "recordings": 5,
+   "known_share": 0.4,
+   "unfamiliar_share": 0.8,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 3,
+   "recordings": 5,
+   "known_share": 0.6,
+   "unfamiliar_share": 0.8,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 4,
+   "recordings": 5,
+   "known_share": 0.6,
+   "unfamiliar_share": 0.6,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 5,
+   "recordings": 20,
+   "known_share": 0.7,
+   "unfamiliar_share": 0.45,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 6,
+   "recordings": 90,
+   "known_share": 0.5333,
+   "unfamiliar_share": 0.6444,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 7,
+   "recordings": 144,
+   "known_share": 0.4236,
+   "unfamiliar_share": 0.6875,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 8,
+   "recordings": 167,
+   "known_share": 0.509,
+   "unfamiliar_share": 0.6527,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 9,
+   "recordings": 134,
+   "known_share": 0.4403,
+   "unfamiliar_share": 0.7164,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 10,
+   "recordings": 84,
+   "known_share": 0.3571,
+   "unfamiliar_share": 0.6667,
+   "noise_share": 0.0238
+  },
+  {
+   "bin": 11,
+   "recordings": 85,
+   "known_share": 0.5059,
+   "unfamiliar_share": 0.6824,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 12,
+   "recordings": 106,
+   "known_share": 0.4623,
+   "unfamiliar_share": 0.6509,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 13,
+   "recordings": 68,
+   "known_share": 0.6324,
+   "unfamiliar_share": 0.4853,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 14,
+   "recordings": 61,
+   "known_share": 0.5574,
+   "unfamiliar_share": 0.6066,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 15,
+   "recordings": 65,
+   "known_share": 0.4769,
+   "unfamiliar_share": 0.5385,
+   "noise_share": 0.0308
+  },
+  {
+   "bin": 16,
+   "recordings": 61,
+   "known_share": 0.5246,
+   "unfamiliar_share": 0.6557,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 17,
+   "recordings": 94,
+   "known_share": 0.5426,
+   "unfamiliar_share": 0.6383,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 18,
+   "recordings": 106,
+   "known_share": 0.4717,
+   "unfamiliar_share": 0.6132,
+   "noise_share": 0.0189
+  },
+  {
+   "bin": 19,
+   "recordings": 61,
+   "known_share": 0.2295,
+   "unfamiliar_share": 0.7869,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 20,
+   "recordings": 37,
+   "known_share": 0.2703,
+   "unfamiliar_share": 0.7568,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 21,
+   "recordings": 27,
+   "known_share": 0.4815,
+   "unfamiliar_share": 0.6296,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 22,
+   "recordings": 33,
+   "known_share": 0.1818,
+   "unfamiliar_share": 0.8182,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 23,
+   "recordings": 26,
+   "known_share": 0.3077,
+   "unfamiliar_share": 0.7308,
+   "noise_share": 0.0
+  }
+ ],
+ "monthly": [
+  {
+   "bin": 1,
+   "recordings": 119,
+   "known_share": 0.3361,
+   "unfamiliar_share": 0.7647,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 2,
+   "recordings": 81,
+   "known_share": 0.4444,
+   "unfamiliar_share": 0.6914,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 3,
+   "recordings": 175,
+   "known_share": 0.5543,
+   "unfamiliar_share": 0.6514,
+   "noise_share": 0.0057
+  },
+  {
+   "bin": 4,
+   "recordings": 338,
+   "known_share": 0.5207,
+   "unfamiliar_share": 0.6302,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 5,
+   "recordings": 217,
+   "known_share": 0.5853,
+   "unfamiliar_share": 0.5115,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 6,
+   "recordings": 181,
+   "known_share": 0.3757,
+   "unfamiliar_share": 0.6575,
+   "noise_share": 0.011
+  },
+  {
+   "bin": 7,
+   "recordings": 138,
+   "known_share": 0.442,
+   "unfamiliar_share": 0.6522,
+   "noise_share": 0.0072
+  },
+  {
+   "bin": 8,
+   "recordings": 96,
+   "known_share": 0.4896,
+   "unfamiliar_share": 0.6771,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 9,
+   "recordings": 100,
+   "known_share": 0.4,
+   "unfamiliar_share": 0.66,
+   "noise_share": 0.01
+  },
+  {
+   "bin": 10,
+   "recordings": 110,
+   "known_share": 0.5,
+   "unfamiliar_share": 0.6273,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 11,
+   "recordings": 72,
+   "known_share": 0.375,
+   "unfamiliar_share": 0.8056,
+   "noise_share": 0.0
+  },
+  {
+   "bin": 12,
+   "recordings": 65,
+   "known_share": 0.5692,
+   "unfamiliar_share": 0.4769,
+   "noise_share": 0.0462
+  }
+ ],
+ "species_diel": {
+  "bins": [
+   0,
+   3,
+   6,
+   9,
+   12,
+   15,
+   18,
+   21
+  ],
+  "rows": [
+   {
+    "species": "Eudynamys scolopaceus",
+    "total": 82,
+    "per100": [
+     0.0,
+     23.33,
+     7.48,
+     1.98,
+     4.26,
+     5.91,
+     7.35,
+     1.16
+    ],
+    "counts": [
+     0,
+     7,
+     30,
+     6,
+     10,
+     13,
+     15,
+     1
+    ]
+   },
+   {
+    "species": "Psilopogon viridis",
+    "total": 84,
+    "per100": [
+     0.0,
+     3.33,
+     5.49,
+     5.28,
+     8.51,
+     6.82,
+     3.92,
+     2.33
+    ],
+    "counts": [
+     0,
+     1,
+     22,
+     16,
+     20,
+     15,
+     8,
+     2
+    ]
+   },
+   {
+    "species": "Corvus macrorhynchos",
+    "total": 62,
+    "per100": [
+     0.0,
+     3.33,
+     3.24,
+     2.64,
+     8.09,
+     9.55,
+     0.0,
+     0.0
+    ],
+    "counts": [
+     0,
+     1,
+     13,
+     8,
+     19,
+     21,
+     0,
+     0
+    ]
+   },
+   {
+    "species": "Orthotomus sutorius",
+    "total": 57,
+    "per100": [
+     0.0,
+     0.0,
+     4.74,
+     5.94,
+     4.68,
+     3.18,
+     0.98,
+     0.0
+    ],
+    "counts": [
+     0,
+     0,
+     19,
+     18,
+     11,
+     7,
+     2,
+     0
+    ]
+   },
+   {
+    "species": "Psittacula krameri",
+    "total": 31,
+    "per100": [
+     0.0,
+     6.67,
+     2.0,
+     0.99,
+     1.28,
+     3.64,
+     2.45,
+     2.33
+    ],
+    "counts": [
+     0,
+     2,
+     8,
+     3,
+     3,
+     8,
+     5,
+     2
+    ]
+   },
+   {
+    "species": "Pycnonotus jocosus",
+    "total": 31,
+    "per100": [
+     5.0,
+     0.0,
+     1.75,
+     3.63,
+     2.55,
+     2.27,
+     0.49,
+     0.0
+    ],
+    "counts": [
+     1,
+     0,
+     7,
+     11,
+     6,
+     5,
+     1,
+     0
+    ]
+   },
+   {
+    "species": "Prinia socialis",
+    "total": 25,
+    "per100": [
+     0.0,
+     0.0,
+     2.49,
+     0.99,
+     2.55,
+     0.91,
+     0.98,
+     2.33
+    ],
+    "counts": [
+     0,
+     0,
+     10,
+     3,
+     6,
+     2,
+     2,
+     2
+    ]
+   },
+   {
+    "species": "Hierococcyx varius",
+    "total": 25,
+    "per100": [
+     20.0,
+     3.33,
+     2.49,
+     1.32,
+     1.7,
+     0.45,
+     0.49,
+     0.0
+    ],
+    "counts": [
+     4,
+     1,
+     10,
+     4,
+     4,
+     1,
+     1,
+     0
+    ]
+   },
+   {
+    "species": "Dendrocitta vagabunda",
+    "total": 24,
+    "per100": [
+     0.0,
+     3.33,
+     1.25,
+     1.98,
+     1.7,
+     3.18,
+     0.49,
+     0.0
+    ],
+    "counts": [
+     0,
+     1,
+     5,
+     6,
+     4,
+     7,
+     1,
+     0
+    ]
+   },
+   {
+    "species": "Halcyon smyrnensis",
+    "total": 20,
+    "per100": [
+     0.0,
+     0.0,
+     2.49,
+     0.66,
+     1.28,
+     1.82,
+     0.49,
+     0.0
+    ],
+    "counts": [
+     0,
+     0,
+     10,
+     2,
+     3,
+     4,
+     1,
+     0
+    ]
+   }
+  ]
+ },
+ "species_monthly": {
+  "bins": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "rows": [
+   {
+    "species": "Eudynamys scolopaceus",
+    "total": 100,
+    "per100": [
+     6.72,
+     3.7,
+     1.71,
+     10.36,
+     6.45,
+     5.52,
+     3.62,
+     13.54,
+     4.0,
+     2.73,
+     1.39,
+     1.54
+    ],
+    "counts": [
+     8,
+     3,
+     3,
+     35,
+     14,
+     10,
+     5,
+     13,
+     4,
+     3,
+     1,
+     1
+    ]
+   },
+   {
+    "species": "Psilopogon viridis",
+    "total": 96,
+    "per100": [
+     4.2,
+     12.35,
+     10.86,
+     8.88,
+     5.53,
+     1.66,
+     1.45,
+     2.08,
+     2.0,
+     3.64,
+     5.56,
+     4.62
+    ],
+    "counts": [
+     5,
+     10,
+     19,
+     30,
+     12,
+     3,
+     2,
+     2,
+     2,
+     4,
+     4,
+     3
+    ]
+   },
+   {
+    "species": "Corvus macrorhynchos",
+    "total": 79,
+    "per100": [
+     1.68,
+     2.47,
+     13.71,
+     2.96,
+     4.61,
+     1.66,
+     5.8,
+     2.08,
+     3.0,
+     5.45,
+     4.17,
+     9.23
+    ],
+    "counts": [
+     2,
+     2,
+     24,
+     10,
+     10,
+     3,
+     8,
+     2,
+     3,
+     6,
+     3,
+     6
+    ]
+   },
+   {
+    "species": "Orthotomus sutorius",
+    "total": 64,
+    "per100": [
+     3.36,
+     3.7,
+     1.71,
+     4.14,
+     7.37,
+     2.21,
+     3.62,
+     4.17,
+     6.0,
+     2.73,
+     2.78,
+     0.0
+    ],
+    "counts": [
+     4,
+     3,
+     3,
+     14,
+     16,
+     4,
+     5,
+     4,
+     6,
+     3,
+     2,
+     0
+    ]
+   },
+   {
+    "species": "Psittacula krameri",
+    "total": 34,
+    "per100": [
+     1.68,
+     1.23,
+     0.0,
+     1.78,
+     2.3,
+     2.21,
+     0.72,
+     3.12,
+     3.0,
+     4.55,
+     4.17,
+     1.54
+    ],
+    "counts": [
+     2,
+     1,
+     0,
+     6,
+     5,
+     4,
+     1,
+     3,
+     3,
+     5,
+     3,
+     1
+    ]
+   },
+   {
+    "species": "Pycnonotus jocosus",
+    "total": 34,
+    "per100": [
+     2.52,
+     1.23,
+     4.0,
+     2.07,
+     1.38,
+     2.76,
+     1.45,
+     0.0,
+     4.0,
+     0.0,
+     1.39,
+     1.54
+    ],
+    "counts": [
+     3,
+     1,
+     7,
+     7,
+     3,
+     5,
+     2,
+     0,
+     4,
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "species": "Prinia socialis",
+    "total": 30,
+    "per100": [
+     1.68,
+     2.47,
+     1.71,
+     3.25,
+     1.38,
+     1.66,
+     0.72,
+     2.08,
+     2.0,
+     0.91,
+     0.0,
+     0.0
+    ],
+    "counts": [
+     2,
+     2,
+     3,
+     11,
+     3,
+     3,
+     1,
+     2,
+     2,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "species": "Hierococcyx varius",
+    "total": 27,
+    "per100": [
+     1.68,
+     0.0,
+     0.57,
+     2.66,
+     4.61,
+     0.0,
+     1.45,
+     1.04,
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "counts": [
+     2,
+     0,
+     1,
+     9,
+     10,
+     0,
+     2,
+     1,
+     2,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "species": "Dendrocitta vagabunda",
+    "total": 26,
+    "per100": [
+     0.84,
+     2.47,
+     0.0,
+     2.37,
+     2.76,
+     1.1,
+     0.0,
+     1.04,
+     1.0,
+     2.73,
+     1.39,
+     1.54
+    ],
+    "counts": [
+     1,
+     2,
+     0,
+     8,
+     6,
+     2,
+     0,
+     1,
+     1,
+     3,
+     1,
+     1
+    ]
+   },
+   {
+    "species": "Halcyon smyrnensis",
+    "total": 24,
+    "per100": [
+     1.68,
+     2.47,
+     1.71,
+     1.78,
+     2.3,
+     1.1,
+     0.72,
+     0.0,
+     0.0,
+     0.0,
+     2.78,
+     1.54
+    ],
+    "counts": [
+     2,
+     2,
+     3,
+     6,
+     5,
+     2,
+     1,
+     0,
+     0,
+     0,
+     2,
+     1
+    ]
+   }
+  ]
+ },
+ "species_names": {
+  "Eudynamys scolopaceus": "Asian Koel (Indian)",
+  "Psilopogon viridis": "White-cheeked Barbet",
+  "Corvus macrorhynchos": "Indian Jungle Crow",
+  "Orthotomus sutorius": "Common Tailorbird",
+  "Psittacula krameri": "Indian Rose-ringed Parakeet",
+  "Pycnonotus jocosus": "Southern red whiskered bulbul",
+  "Prinia socialis": "Peninsular Ashy Prinia",
+  "Hierococcyx varius": "Common Hawk-Cuckoo (Mainland)",
+  "Dendrocitta vagabunda": "Rufous Treepie",
+  "Halcyon smyrnensis": "White-throated Kingfisher (Indian)"
+ },
+ "cooccurrence": [
+  {
+   "a": "Gallus sonneratii",
+   "b": "Pomatorhinus horsfieldii",
+   "a_name": "Grey Junglefowl",
+   "b_name": "Indian Scimitar-Babbler",
+   "together": 4,
+   "a_total": 11,
+   "b_total": 14,
+   "pmi": 3.783
+  },
+  {
+   "a": "Eudynamys scolopaceus",
+   "b": "Orthotomus sutorius",
+   "a_name": "Asian Koel (Indian)",
+   "b_name": "Common Tailorbird",
+   "together": 3,
+   "a_total": 100,
+   "b_total": 64,
+   "pmi": -0.232
+  },
+  {
+   "a": "Corvus macrorhynchos",
+   "b": "Psilopogon viridis",
+   "a_name": "Indian Jungle Crow",
+   "b_name": "White-cheeked Barbet",
+   "together": 3,
+   "a_total": 79,
+   "b_total": 96,
+   "pmi": -0.402
+  }
+ ],
+ "correlations": [
+  {
+   "x": "Recording effort",
+   "y": "Species detected",
+   "rho": 0.843,
+   "lo": 0.751,
+   "hi": 0.907,
+   "n": 78,
+   "why": "Expected to be strongly positive: more recordings find more species. This is why raw counts are not compared across places.",
+   "verdict": "Positive association; the 95% CI excludes zero."
+  },
+  {
+   "x": "Recording effort",
+   "y": "Species per 5 recordings (rarefied)",
+   "rho": 0.191,
+   "lo": -0.036,
+   "hi": 0.413,
+   "n": 78,
+   "why": "Rarefaction should remove most of the effort effect.",
+   "verdict": "No clear association; the 95% CI includes zero."
+  },
+  {
+   "x": "Latitude (0.25\u00b0 cell)",
+   "y": "Species per 5 recordings",
+   "rho": -0.05,
+   "lo": -0.242,
+   "hi": 0.16,
+   "n": 78,
+   "why": "A north\u2013south gradient along the Ghats, if one exists in these detections.",
+   "verdict": "No clear association; the 95% CI includes zero."
+  },
+  {
+   "x": "Geomodel score of the top expected species missing from the library",
+   "y": "Share of recordings with unfamiliar calls",
+   "rho": -0.205,
+   "lo": -0.412,
+   "hi": 0.032,
+   "n": 78,
+   "why": "Ecological plausibility: where the geomodel expects species the library lacks, unfamiliar calls should be commoner.",
+   "verdict": "No clear association; the 95% CI includes zero."
+  },
+  {
+   "x": "Share of noise-only recordings",
+   "y": "Share of recordings with unfamiliar calls",
+   "rho": -0.123,
+   "lo": -0.279,
+   "hi": 0.053,
+   "n": 78,
+   "why": "Artefact check: if noisy places also produce more 'unfamiliar' calls, recording conditions may be driving them.",
+   "verdict": "No clear association; the 95% CI includes zero."
+  }
+ ],
+ "min_cell_recordings": 5,
+ "caveats": [
+  "Counts follow where and when people record, not where animals are; every rate here is divided by effort.",
+  "Species are Canopy's 'known' decisions (closest library match), not verified identifications.",
+  "Correlations use cells with at least 5 blind-analysed recordings; CIs are bootstrap over cells.",
+  "Locations are 0.25\u00b0 cells; sensitive taxa keep iNaturalist's own obscuring."
+ ],
+ "n_cells": 168
+}

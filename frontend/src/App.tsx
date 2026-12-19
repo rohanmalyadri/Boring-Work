@@ -5,6 +5,8 @@ import { ImportDialog } from './components/ImportDialog'
 import { Mark } from './components/Mark'
 import { useLocation, navigate } from './lib/router'
 import { Atlas } from './screens/Atlas'
+import { CameraTraps } from './screens/CameraTraps'
+import { Ecology } from './screens/Ecology'
 import { FieldDesk } from './screens/FieldDesk'
 import { Validation } from './screens/Validation'
 
@@ -24,6 +26,12 @@ export default function App() {
   } else if (path.startsWith('/atlas')) {
     current = 'atlas'
     screen = <Atlas clusterParam={q.get('c') !== null ? Number(q.get('c')) : null} focusParam={q.get('focus')} />
+  } else if (path.startsWith('/ecology')) {
+    current = 'ecology'
+    screen = <Ecology />
+  } else if (path.startsWith('/camera-traps')) {
+    current = 'camera'
+    screen = <CameraTraps />
   } else if (path.startsWith('/validation')) {
     current = 'validation'
     screen = <Validation />
@@ -56,6 +64,8 @@ export default function App() {
         <nav className="nav" aria-label="Primary">
           {link('/', 'desk', 'Field desk')}
           {link('/atlas', 'atlas', 'Atlas')}
+          {link('/camera-traps', 'camera', 'Camera traps')}
+          {link('/ecology', 'ecology', 'Trends')}
           {link('/validation', 'validation', 'Validation')}
         </nav>
         <span className="spacer" />

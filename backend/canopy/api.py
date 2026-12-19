@@ -438,6 +438,32 @@ def list_reviews():
 
 
 # ---------------------------------------------------------------------------------------- validation
+_ECO: dict = {}
+
+
+@app.get("/api/trends")
+def trends_ep():
+    from .ecology import trends
+
+    s = store()
+    if _ECO.get("trends_for") is not s:
+        _ECO["trends"], _ECO["trends_for"] = clean(trends(s)), s
+    return _ECO["trends"]
+
+
+@app.get("/api/camera-traps")
+def camera_traps_ep():
+    from .ecology import camera_gallery
+
+    s = store()
+    vp = WORK / "validation.json"
+    cam = json.loads(vp.read_text()).get("camera_traps") if vp.exists() else None
+    ok = cam if cam and cam.get("status") == "measured" else None
+    out = camera_gallery(s, ok)
+    out["evaluation"] = {"rows": ok["rows"], "note": ok.get("note", "")} if ok else None
+    return clean(out)
+
+
 @app.get("/api/validation")
 def validation():
     vp = WORK / "validation.json"
@@ -577,13 +603,23 @@ def media_spec(name: str):
 
 
 @app.get("/media/image/{media_id}")
-def media_image(media_id: str):
+def media_image(media_id: str, w: int = 0):
     s = store()
     if media_id not in s.media.index:
         raise HTTPException(404)
     p = (ROOT / s.media.loc[media_id].path).resolve()
     if not str(p).startswith(str((ROOT / "data").resolve())) or not p.exists():
         raise HTTPException(404)
+    if w in (320, 640):  # cached thumbnail; the original stays untouched
+        t = WORK / "thumbs" / f"{media_id}_{w}.jpg"
+        if not t.exists():
+            from PIL import Image
+
+            t.parent.mkdir(parents=True, exist_ok=True)
+            im = Image.open(p).convert("RGB")
+            im.thumbnail((w, w * 2))
+            im.save(t, "JPEG", quality=82)
+        p = t
     return FileResponse(p, headers={"Cache-Control": "public, max-age=86400"})
 
 

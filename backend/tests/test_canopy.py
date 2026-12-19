@@ -209,3 +209,11 @@ def test_ssl_adapter_is_deterministic_after_save_and_load(tmp_path):
     ad.save(tmp_path / "ada.pkl")
     Z2 = load_adapter(tmp_path / "ada.pkl").embed_events(windows)
     assert np.allclose(Z, Z2, atol=1e-6)
+
+
+def test_exact_rarefaction_matches_hand_computation():
+    from canopy.ecology import _rarefied
+
+    # N=3 recordings; species a in 2, b in 1; n=2 draws: E = (1 - C(1,2)/C(3,2)) + (1 - C(2,2)/C(3,2)) = 1 + 2/3
+    assert abs(_rarefied([["a"], ["a"], ["b"]], n=2) - (1 + 2 / 3)) < 1e-12
+    assert math.isnan(_rarefied([["a"]], n=2))

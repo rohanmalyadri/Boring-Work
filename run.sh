@@ -44,6 +44,7 @@ case "${1:-serve}" in
     "$PY" -m canopy.cli build
     "$PY" -m canopy.cli evaluate
     "$PY" -m canopy.report
+    "$PY" -m canopy.ecology
     ;;
   test)
     cd backend && "$PY" -m pytest -q
