@@ -1,6 +1,6 @@
 # Canopy — status
 
-_Last updated: 22:37, 19 Dec 2026 IST. Branch `claude/intelligent-einstein-1qerc0`._
+_Last updated: 22:50, 19 Dec 2026 IST. Branch `claude/intelligent-einstein-1qerc0`._
 
 ## Where it stands
 
@@ -39,13 +39,15 @@ Headline, frozen test split (from `docs/RESULTS.md`):
 | Trends screen (biodiversity trends, ecological correlations) | Effort-normalised diel/monthly shares, species heatmap, co-occurrence, site cells, 5 Spearman correlations with bootstrap CIs; exact rarefaction and seeded bootstrap give identical numbers on every run (checked twice in one process); `docs/ecology.json` |
 | Scientific brief via Adaption Labs | Real run on P130 with `gemma-4-31b-it`: 27/27 numbers grounded, 1.7 s. Mocked provider test: an invented "92%" was caught and corrected in one round. Payload checked to carry no recordist names or coordinates; key file is owner-only |
 | Desktop app (Linux verified) | AppImage (219 MB) and .deb (173 MB) built here; the packaged app opens the field desk in 6–7 s; fresh install shows setup, installs the 1.25 GB study pack from file, and plays Opus audio; bundled server answers every endpoint and runs challenges without torch |
+| Cross-platform builds | GitHub Actions run 50516077012: Windows, macOS (Apple silicon, Intel) and Linux all succeeded, each with a bundled-server smoke test. Installers are run artifacts (159–171 MB per platform), kept until 19 Mar 2027 |
 | Download site `site/index.html` | Renders at 1440 and 390 with no overflow or errors; detects the OS; links point at `releases/latest/download/` with stable file names |
 | Test suite | `./run.sh test` → 18 passed |
 
 ## Not done or limited
 
-* **Windows and macOS builds not run yet.** The workflow is written. It runs when a `v*` tag is pushed (or by hand
-  once it is on `main`), and I won't start it without Rohan's go-ahead.
+* **Windows and macOS: built, not opened.** CI run 50516077012 built all four installers (Windows x64 .exe,
+  macOS arm64 and Intel .dmg, Linux AppImage and .deb), and the bundled server passed its health check on each OS.
+  The app window itself has only been launched and tested on Linux. Builds are unsigned.
 * **Nothing published.** No release exists, the study pack is not uploaded, and the site is not deployed, so the
   download links do not resolve yet.
 * **Viewer install only.** Scoring new recordings in the desktop app needs the analysis models and torch, which
@@ -67,7 +69,7 @@ Headline, frozen test split (from `docs/RESULTS.md`):
    re-run the frozen evaluation on it, keeping its results separate from the public stand-in results.
 2. **Adaption Labs credits.** A key is configured for this cloud session. Usage so far is in the record below.
    I can't see the credit balance from here.
-3. **Publishing.** Say yes and I will: (a) push a `v0.1.0` tag, which runs the desktop build workflow, (b) create a v0.1.0 release with the
+3. **Publishing.** Say yes and I will: (a) create a `v0.1.0` tag (this session can't push tags, so you or a GitHub web action would), which rebuilds and attaches the installers to a draft release, (b) create a v0.1.0 release with the
    installers and `canopy-study-pack.zip` (1.25 GB, built here), and (c) put `site/` on GitHub Pages. The
    repository is public, so those links would work for anyone. Nothing goes out until you say so.
 4. **Bonus task.** Due to be checked at midnight IST.

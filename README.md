@@ -196,7 +196,7 @@ Canopy ships as a desktop app for Windows, macOS and Linux, plus a one-page down
   **draft** release only. Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper ask once.
 * **Verified here (Linux):** the AppImage and .deb build; the packaged app starts its server and opens the
   field desk in 6–7 s; a fresh data folder shows the setup screen; installing the pack through it loads the
-  full study with playable Opus audio. Windows and macOS builds have not been run yet.
+  full study with playable Opus audio. CI has built and smoke-tested the server on Windows, macOS and Linux; the app window has been driven only on Linux.
 
 ```bash
 cd frontend && npm ci && npm run build && cd ..
