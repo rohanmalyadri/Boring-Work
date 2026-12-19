@@ -6,7 +6,6 @@ import html
 import json
 import shutil
 import sqlite3
-import tempfile
 import threading
 import time
 import uuid
@@ -14,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -462,6 +461,70 @@ def camera_traps_ep():
     out = camera_gallery(s, ok)
     out["evaluation"] = {"rows": ok["rows"], "note": ok.get("note", "")} if ok else None
     return clean(out)
+
+
+# ---------------------------------------------------------------------------------------- scientific brief
+class BriefConfigIn(BaseModel):
+    api_key: str | None = None
+    model: str | None = None
+
+
+def _local_only(request: Request) -> None:
+    if request.client is None or request.client.host not in ("127.0.0.1", "::1", "localhost", "testclient"):
+        raise HTTPException(403, "Settings can only be changed from this computer.")
+
+
+@app.get("/api/brief/config")
+def brief_config():
+    from .brief import config
+
+    return config()
+
+
+@app.post("/api/brief/config")
+def brief_set_config(body: BriefConfigIn, request: Request):
+    from .brief import config, save_settings
+
+    _local_only(request)
+    save_settings(body.api_key, body.model)
+    return config()
+
+
+@app.get("/api/brief/models")
+def brief_models():
+    from .brief import config, list_models
+
+    if not config()["configured"]:
+        return {"models": [], "status": "not_configured"}
+    try:
+        return {"models": list_models(), "status": "ok"}
+    except Exception as e:  # report the provider's answer, never the key
+        raise HTTPException(502, f"Adaption Labs did not list models: {str(e)[:200]}")
+
+
+@app.get("/api/brief/evidence/pattern/{cid}")
+def brief_evidence(cid: int):
+    from .brief import pattern_evidence
+
+    s = store()
+    if cid not in s.clusters:
+        raise HTTPException(404, "unknown pattern")
+    return clean(pattern_evidence(s, cid))
+
+
+@app.post("/api/brief/pattern/{cid}")
+def brief_pattern(cid: int, refresh: bool = False):
+    from .brief import config, draft
+
+    s = store()
+    if cid not in s.clusters:
+        raise HTTPException(404, "unknown pattern")
+    if not config()["configured"]:
+        return {"status": "not_configured", "reason": "Add an Adaption Labs API key in Settings to draft briefs. Nothing is sent until you do."}
+    try:
+        return clean(draft(s, cid, use_cache=not refresh))
+    except Exception as e:
+        raise HTTPException(502, f"The brief could not be drafted: {str(e)[:240]}")
 
 
 @app.get("/api/validation")

@@ -217,3 +217,37 @@ def test_exact_rarefaction_matches_hand_computation():
     # N=3 recordings; species a in 2, b in 1; n=2 draws: E = (1 - C(1,2)/C(3,2)) + (1 - C(2,2)/C(3,2)) = 1 + 2/3
     assert abs(_rarefied([["a"], ["a"], ["b"]], n=2) - (1 + 2 / 3)) < 1e-12
     assert math.isnan(_rarefied([["a"]], n=2))
+
+
+def test_brief_grounding_flags_invented_numbers_and_species():
+    from canopy.brief import grounding
+
+    ev = {"what_canopy_measured": {"recordings": 11, "dominant_recordist_share": 0.43, "median_band_hz": [2500, 6100]},
+          "closest_library_recording": {"species": "Leptocoma zeylonica", "common_name": "Indian Purple-rumped Sunbird", "similarity": 0.69}}
+    vocab = {"Indian Purple-rumped Sunbird": "Leptocoma zeylonica", "Leptocoma zeylonica": "Leptocoma zeylonica",
+             "Common Tailorbird": "Orthotomus sutorius", "Orthotomus sutorius": "Orthotomus sutorius"}
+    good = {"headline": "11 recordings resemble Indian Purple-rumped Sunbird at 0.69 similarity, 2.5–6.1 kHz.",
+            "observations": ["One recordist made 43% of them."], "hypotheses": [], "caveats": [], "next_steps": []}
+    g = grounding(good, ev, vocab)
+    assert g["verdict"] == "grounded" and g["numbers"] == 5, g
+    bad = dict(good, observations=["Probably Common Tailorbird with 92% confidence.", "Or Orthotomus sericeus."])
+    g = grounding(bad, ev, vocab)
+    assert g["verdict"] == "not_grounded"
+    assert "92" in g["ungrounded_numbers"] and "Common Tailorbird" in g["ungrounded_names"] and "Orthotomus sericeus" in g["ungrounded_names"]
+
+
+def test_brief_draft_retries_once_and_reports_grounding(monkeypatch, tmp_path):
+    import canopy.brief as b
+
+    monkeypatch.setattr(b, "WORK", tmp_path)
+    ev = {"what_canopy_measured": {"recordings": 11}}
+    monkeypatch.setattr(b, "pattern_evidence", lambda s, cid: ev)
+    monkeypatch.setattr(b, "vocabulary", lambda s: {})
+    replies = iter([({"headline": "12 recordings.", "observations": [], "hypotheses": [], "caveats": [], "next_steps": []}, {}),
+                    ({"headline": "11 recordings.", "observations": [], "hypotheses": [], "caveats": [], "next_steps": []}, {})])
+    sent = []
+    monkeypatch.setattr(b, "_complete", lambda model, msgs: (sent.append(msgs), next(replies))[1])
+    out = b.draft(object(), 7, model="m")
+    assert len(out["attempts"]) == 2 and out["grounding"]["verdict"] == "grounded"
+    assert "12" in sent[1][-1]["content"]  # the correction names the invented number
+    assert b.draft(object(), 7, model="m")["cached"] is True
