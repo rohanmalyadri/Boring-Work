@@ -1,3 +1,4 @@
+import { BriefPanel } from '../components/BriefPanel'
 import { select } from 'd3-selection'
 import 'd3-transition'
 import { zoom, zoomIdentity } from 'd3-zoom'
@@ -307,6 +308,7 @@ function ClusterPanel({ d, onClose }: { d: ClusterDetail; onClose: () => void })
         {err && <p role="alert" style={{ color: 'var(--error)' }}>{err}</p>}
         {res && <div ref={outRef} aria-live="polite"><ChallengeOut r={res} /></div>}
       </section>
+      <BriefPanel cid={d.cluster_id} />
     </>
   )
 }

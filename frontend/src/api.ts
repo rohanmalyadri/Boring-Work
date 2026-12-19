@@ -280,6 +280,21 @@ export interface CameraGallery {
   items: CameraItem[]
 }
 
+export interface BriefConfig { configured: boolean; key_source: string; model: string | null; host: string; prompt_version: string }
+export interface Grounding { numbers: number; numbers_grounded: number; ungrounded_numbers: string[]; ungrounded_names: string[]; verdict: 'grounded' | 'not_grounded' }
+export interface Brief {
+  status: 'drafted' | 'not_configured'
+  reason?: string
+  model?: string
+  provider?: string
+  brief?: { headline: string; observations: string[]; hypotheses: { claim: string; support: string; against: string; test: string }[]; caveats: string[]; next_steps: string[] }
+  grounding?: Grounding
+  attempts?: { grounding: Grounding }[]
+  evidence?: Record<string, unknown>
+  latency_ms?: number
+  cached?: boolean
+}
+
 async function j<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init)
   if (!r.ok) {
@@ -308,6 +323,10 @@ export const api = {
   undo: (id: number) => j<{ id: number; undone: boolean }>(`/api/reviews/${id}/undo`, { method: 'POST' }),
   trends: () => j<Trends>('/api/trends'),
   cameraTraps: () => j<CameraGallery>('/api/camera-traps'),
+  briefConfig: () => j<BriefConfig>('/api/brief/config'),
+  setBriefConfig: (body: { api_key?: string; model?: string }) => j<BriefConfig>('/api/brief/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  briefEvidence: (cid: number) => j<Record<string, unknown>>(`/api/brief/evidence/pattern/${cid}`),
+  brief: (cid: number, refresh = false) => j<Brief>(`/api/brief/pattern/${cid}${refresh ? '?refresh=true' : ''}`, { method: 'POST' }),
   validation: () => j<Record<string, unknown>>('/api/validation'),
   audit: () => j<Record<string, unknown>>('/api/audit'),
   importFiles: (files: File[]) => {
