@@ -19,8 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[3]
-CACHE = ROOT / "models_cache"
+from ..paths import ROOT
+from ..paths import CACHE
 os.environ.setdefault("HF_HOME", str(CACHE / "hf"))
 os.environ.setdefault("BIRDNET_APP_DATA", str(CACHE / "birdnet"))
 

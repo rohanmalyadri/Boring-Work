@@ -24,8 +24,8 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import adjusted_rand_score, f1_score, normalized_mutual_info_score, roc_auc_score
 
-ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / "data" / "work"
+from .paths import ROOT
+from .paths import WORK
 RNG = np.random.default_rng(20261219)
 SNRS = (20, 10, 5, 0)
 

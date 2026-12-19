@@ -23,8 +23,8 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageFilter, ImageStat
 
-ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / "data" / "work"
+from .paths import ROOT
+from .paths import WORK
 MODEL_ID = "hf-hub:imageomics/bioclip-2"
 MD_WEIGHTS = ROOT / "models_cache/megadetector/MDV6-yolov10-c.pt"
 MD_PY = ROOT / ".venv-md/bin/python"

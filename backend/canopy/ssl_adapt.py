@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-WORK = Path(__file__).resolve().parents[2] / "data" / "work"
+from .paths import WORK
 ADAPTER_PATH = WORK / "ssl_adapter.pkl"
 
 

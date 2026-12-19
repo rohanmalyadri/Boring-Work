@@ -12,8 +12,8 @@ import pandas as pd
 
 from .explain import explain
 
-ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / "data" / "work"
+from .paths import ROOT
+from .paths import WORK
 DB = WORK / "canopy.sqlite"
 REVIEW_ROLES = ("cal", "test", "import")  # what the reviewer sees in the queue; library = references only
 

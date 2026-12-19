@@ -8,13 +8,21 @@ import { Atlas } from './screens/Atlas'
 import { CameraTraps } from './screens/CameraTraps'
 import { Ecology } from './screens/Ecology'
 import { FieldDesk } from './screens/FieldDesk'
+import { Setup } from './screens/Setup'
 import { Validation } from './screens/Validation'
 
 export default function App() {
   const loc = useLocation()
   const [study, setStudy] = useState<Study | null>(null)
   const [importing, setImporting] = useState(false)
-  useEffect(() => { api.study().then(setStudy).catch(() => setStudy(null)) }, [])
+  const [hasStudy, setHasStudy] = useState<boolean | null>(null)
+  const [gen, setGen] = useState(0)
+  useEffect(() => {
+    fetch('/api/health').then((r) => r.json()).then((h) => {
+      setHasStudy(h.study !== false)
+      if (h.study !== false) api.study().then(setStudy).catch(() => setStudy(null))
+    }).catch(() => setHasStudy(true))
+  }, [gen])
 
   const url = new URL(loc, location.origin)
   const path = url.pathname
@@ -39,6 +47,8 @@ export default function App() {
     screen = <FieldDesk study={study} mode="desk" obsId={q.get('obs')} eventId={q.get('e')} onImport={() => setImporting(true)} />
   }
   useEffect(() => { window.scrollTo({ top: 0 }) }, [path])
+  if (hasStudy === null) return null
+  if (!hasStudy) return <Setup onReady={() => setGen((g) => g + 1)} />
 
   const link = (to: string, id: string, label: string) => (
     <a href={to} aria-current={current === id ? 'page' : undefined} onClick={(e) => {

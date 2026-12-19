@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Canopy</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0B100F; color: #F3F4EC; font: 15px/1.5 Inter, system-ui, sans-serif; }
+  body { display: grid; place-items: center; }
+  .c { text-align: center; } h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 6px; }
+  p { color: #ABBAB2; margin: 0; } .bar { width: 180px; height: 3px; margin: 22px auto 0; background: rgba(243,244,236,.08); border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; width: 40%; height: 100%; background: #A7D9AD; animation: m 1.2s ease-in-out infinite; }
+  @keyframes m { from { transform: translateX(-100%) } to { transform: translateX(260%) } }
+  @media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100% } }
+  #err { color: #ff7a6e; max-width: 520px; margin-top: 18px; white-space: pre-wrap; font-size: 13px; }
+</style></head>
+<body><div class="c"><h1>Canopy</h1><p id="msg">Starting the local server…</p><div class="bar"><i></i></div><div id="err"></div></div></body></html>

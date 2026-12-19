@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+from .paths import ROOT
 SPLIT = ROOT / "data" / "manifests" / "split.json"
 SEED = 20261219
 MIN_OBS, MIN_REC, HOLDOUT_FRAC = 8, 3, 0.20

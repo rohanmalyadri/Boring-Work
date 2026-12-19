@@ -18,8 +18,8 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / "data" / "work"
+from .paths import ROOT
+from .paths import WORK
 MANIFEST = ROOT / "data" / "manifests" / "sample_manifest.csv"
 
 

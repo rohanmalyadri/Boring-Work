@@ -23,8 +23,8 @@ from . import audio as A
 from .ingest import decode_audio
 from .models.encoders import audiomae, birdnet_audio
 
-ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / "data" / "work"
+from .paths import ROOT
+from .paths import WORK
 MAX_SECONDS = 30.0
 HOP_S = 1.5
 TOPK = 8

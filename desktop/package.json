@@ -1,0 +1,61 @@
+{
+  "name": "canopy-desktop",
+  "productName": "Canopy",
+  "version": "0.1.0",
+  "description": "Canopy: what deserves a second look? Open-set biodiversity review, on your own computer.",
+  "main": "main.js",
+  "license": "MIT",
+  "author": "Canopy team",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "app.canopy.desktop",
+    "productName": "Canopy",
+    "artifactName": "Canopy-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "loading.html",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "server",
+        "to": "server"
+      }
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.education"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Science"
+    },
+    "publish": null
+  },
+  "repository": "github:rohanmalyadri/boring-work"
+}

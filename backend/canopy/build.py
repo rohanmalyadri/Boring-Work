@@ -31,8 +31,8 @@ from sklearn.preprocessing import StandardScaler
 from .scorer import Scorer, event_rows
 from .split import build_split
 
-ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / "data" / "work"
+from .paths import ROOT
+from .paths import WORK
 DB = WORK / "canopy.sqlite"
 OUTCOMES = ("known", "unfamiliar", "noise", "ambiguous")
 

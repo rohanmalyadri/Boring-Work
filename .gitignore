@@ -10,3 +10,10 @@ models_cache/
 *.sqlite
 *.sqlite-journal
 .DS_Store
+dist/
+data/media/
+desktop/node_modules/
+desktop/out/
+desktop/server/
+build/
+*.spec.bak

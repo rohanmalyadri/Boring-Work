@@ -22,7 +22,7 @@ from .store import DB, REVIEW_ROLES, ROOT, WORK, Store, _short
 
 app = FastAPI(title="Canopy", version="0.1")
 STORE: Store | None = None
-DIST = ROOT / "frontend" / "dist"
+from .paths import DIST
 IMPORTS: dict[str, dict] = {}
 
 
@@ -600,6 +600,14 @@ async def import_files(files: list[UploadFile] = File(...)):
                 r.reason = f"byte-identical to a study file ({Path(known[r.sha256]).name}); not re-analysed"
     summary = summarise(rows)
     IMPORTS[job] = {"job": job, "state": "audited", "audit": summary, "processed": []}
+    from .pack import imports_available
+
+    if not imports_available():  # viewer install: audit the files, but say plainly that scoring needs the models
+        IMPORTS[job].update(state="done", processed=[
+            {"file": Path(r.path).name, "state": "not scored",
+             "reason": "this install has no analysis models (2.4 GB); files were checked but not scored"}
+            for r in rows if r.status == "usable"])
+        return clean(IMPORTS[job])
     threading.Thread(target=_process_import, args=(job, root, rows), daemon=True).start()
     return clean(IMPORTS[job])
 
@@ -688,7 +696,39 @@ def media_image(media_id: str, w: int = 0):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "db": DB.exists(), "frontend": DIST.exists()}
+    from .pack import imports_available, installed
+
+    return {"ok": True, "db": DB.exists(), "frontend": DIST.exists(), "study": installed(),
+            "imports_available": imports_available(), "home": str(ROOT)}
+
+
+# ---------------------------------------------------------------------------------------- study packs
+class PackIn(BaseModel):
+    path: str | None = None
+    url: str | None = None
+
+
+@app.get("/api/pack/status")
+def pack_status():
+    from .pack import STATUS, installed
+
+    return {**STATUS, "study": installed()}
+
+
+@app.post("/api/pack/install")
+def pack_install(body: PackIn, request: Request):
+    from .pack import download_and_install, install_file
+
+    _local_only(request)
+    if not body.path and not body.url:
+        raise HTTPException(400, "Give a pack file or a download address.")
+    if body.url and not body.url.startswith("https://"):
+        raise HTTPException(400, "Study packs download over HTTPS only.")
+    global STORE
+    STORE = None  # the next request loads the new study
+    _ECO.clear()
+    threading.Thread(target=(lambda: install_file(body.path)) if body.path else (lambda: download_and_install(body.url)), daemon=True).start()
+    return {"state": "started"}
 
 
 # ---------------------------------------------------------------------------------------- frontend

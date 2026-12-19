@@ -480,3 +480,15 @@ details.prov[open] summary { margin-bottom: 8px; }
 .ground.grounded { background: var(--fern-dim); color: var(--fern); }
 .ground.not_grounded { background: rgba(243, 244, 236, 0.06); border: 1px dashed var(--line-2); color: var(--text); }
 mark.ungrounded { background: transparent; color: inherit; text-decoration: underline wavy var(--error); text-underline-offset: 3px; }
+
+/* first run */
+.setup { min-height: 100vh; display: grid; place-items: center; }
+.setup-card { width: min(680px, 100%); padding: 36px; display: grid; gap: 22px; }
+.setup-opt { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.setup-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.setup-row input { flex: 1; min-width: 220px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font: 14px var(--mono); }
+.setup-progress { display: grid; gap: 6px; }
+.setup-progress .track { height: 8px; border-radius: 4px; background: rgba(243,244,236,0.08); overflow: hidden; }
+.setup-progress .track i { display: block; height: 100%; background: var(--fern); border-radius: 4px; transition: width 300ms var(--ease); }
+.setup-progress .track i.indet { width: 30% !important; animation: indet 1.2s var(--ease) infinite; }
+@keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(340%); } }

@@ -10,7 +10,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+from ..paths import ROOT
 os.environ.setdefault("BIRDNET_APP_DATA", str(ROOT / "models_cache" / "birdnet"))
 
 
