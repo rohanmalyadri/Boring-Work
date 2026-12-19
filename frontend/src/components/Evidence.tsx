@@ -1,0 +1,191 @@
+import { useState } from 'react'
+import type { Contrib, EventDetail, Observation } from '../api'
+import { api, fmt, fmtHz } from '../api'
+import { OutcomeTag } from './Mark'
+
+const CONTRIB_LABEL: Record<keyof Contrib, string> = {
+  biological_evidence: 'Biological evidence',
+  novelty: 'Novelty',
+  independent_recurrence: 'Independent recurrence',
+  quality: 'Recording quality',
+  corroboration: 'Corroboration',
+  artefact_penalty: 'Artefact penalty',
+}
+
+export function Contributions({ contrib, priority }: { contrib: Contrib | Partial<Contrib>; priority?: number }) {
+  return (
+    <div className="contrib" role="table" aria-label="Review priority contributions">
+      {(Object.keys(CONTRIB_LABEL) as (keyof Contrib)[]).map((k) => {
+        const v = contrib[k] ?? 0
+        return (
+          <div className="contrib-row" role="row" key={k}>
+            <span role="cell">{CONTRIB_LABEL[k]}</span>
+            <span className="bar" role="presentation"><i className={v < 0 ? 'neg' : ''} style={{ width: `${Math.min(100, (Math.abs(v) / 0.3) * 100)}%` }} /></span>
+            <span role="cell">{v >= 0 ? '+' : '−'}{Math.abs(v).toFixed(3)}</span>
+          </div>
+        )
+      })}
+      {priority !== undefined && (
+        <div className="contrib-row" role="row" style={{ color: 'var(--text)', fontWeight: 600 }}>
+          <span role="cell">Review priority</span><span /><span role="cell">{priority.toFixed(3)}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+const ACTIONS: [string, string][] = [
+  ['review_later', 'Review later'],
+  ['likely_artefact', 'Likely artefact'],
+  ['needs_field_check', 'Needs field check'],
+]
+
+export function Evidence({ obs, e, onReviewed }: { obs: Observation; e: EventDetail; onReviewed?: () => void }) {
+  const [review, setReview] = useState<string | null>(e.review ?? null)
+  const [toast, setToast] = useState<{ id: number; label: string; prev: string | null } | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const x = e.explanation
+
+  const decide = async (action: string, label: string) => {
+    setErr(null)
+    try {
+      const prev = review
+      const r = await api.review(e.event_id, action)
+      setReview(action)
+      setToast({ id: r.id, label, prev })
+      onReviewed?.()
+      window.setTimeout(() => setToast((t) => (t && t.id === r.id ? null : t)), 6000)
+    } catch (ex) {
+      setErr(`Could not save the decision: ${(ex as Error).message}`)
+    }
+  }
+  const undo = async () => {
+    if (!toast) return
+    await api.undo(toast.id)
+    setReview(toast.prev)
+    setToast(null)
+    onReviewed?.()
+  }
+
+  return (
+    <aside className="panel evidence enter" aria-label="Evidence">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <OutcomeTag outcome={e.outcome} />
+        <h2 className="h-section" style={{ fontSize: 26 }}>{x.headline}{e.outcome === 'known' && <span className="muted" style={{ fontStyle: 'italic', fontWeight: 400, fontSize: 17 }}> {e.species_pred}</span>}</h2>
+        <p style={{ margin: 0, color: 'var(--muted)' }}>{x.reason}</p>
+      </div>
+
+      <div className="metric-row" role="list">
+        <div className="metric" role="listitem">
+          <div className="v">{fmt(e.p_correct)}</div>
+          <div className="l">P(label correct)</div>
+          <div className="k">calibrated probability</div>
+        </div>
+        <div className="metric" role="listitem">
+          <div className="v">{fmt(e.sim_top)}</div>
+          <div className="l">Nearest similarity</div>
+          <div className="k">cosine, not a probability</div>
+        </div>
+        <div className="metric" role="listitem">
+          <div className="v">{fmt(e.p_bio)}</div>
+          <div className="l">Biological evidence</div>
+          <div className="k">calibrated vs noise</div>
+        </div>
+        <div className="metric" role="listitem">
+          <div className="v">{fmt(e.novelty_pct)}</div>
+          <div className="l">Novelty percentile</div>
+          <div className="k">vs library spread</div>
+        </div>
+        <div className="metric" role="listitem">
+          <div className="v">{fmt(e.snr_db, 1)}<span style={{ fontSize: 13, color: 'var(--muted)' }}> dB</span></div>
+          <div className="l">Signal above floor</div>
+          <div className="k">{fmtHz(e.f_low)}–{fmtHz(e.f_high)}</div>
+        </div>
+        <div className="metric" role="listitem">
+          <div className="v">{e.rank ?? '—'}</div>
+          <div className="l">Review rank</div>
+          <div className="k">triage, not P(discovery)</div>
+        </div>
+      </div>
+
+      <section>
+        <h3>Nearest library species</h3>
+        <ul className="alts">
+          {e.alternatives.map((a) => (
+            <li key={a.species}>
+              <span>{a.common_name || a.species} <span className="faint" style={{ fontStyle: 'italic' }}>{a.species}</span></span>
+              <span className="mono">{fmt(a.similarity)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="meta" style={{ marginTop: 6 }}>Cosine similarity to each species' closest library clip (BirdNET embedding).</p>
+      </section>
+
+      <section><h3>Evidence for</h3><ul>{x.evidence_for.map((t) => <li key={t}>{t}</li>)}</ul></section>
+      <section><h3>Evidence against</h3><ul>{x.evidence_against.length ? x.evidence_against.map((t) => <li key={t}>{t}</li>) : <li className="muted">None recorded.</li>}</ul></section>
+      <section><h3>What would change our mind</h3><ul>{x.resolve.map((t) => <li key={t}>{t}</li>)}</ul></section>
+
+      <section>
+        <h3>Investigation decision</h3>
+        <div className="decision-bar">
+          {ACTIONS.map(([k, label]) => (
+            <button key={k} className="btn small" aria-pressed={review === k} onClick={() => decide(k, label)}>{label}</button>
+          ))}
+        </div>
+        <p className="meta" style={{ marginTop: 8 }}>Saved locally as a reviewer annotation. It never becomes training truth.</p>
+        {err && <p role="alert" style={{ color: 'var(--error)', fontSize: 13 }}>{err}</p>}
+      </section>
+
+      <section>
+        <h3>Why it ranks here</h3>
+        <Contributions contrib={e.contrib} priority={e.priority} />
+      </section>
+
+      {obs.photos.length > 0 && (
+        <section>
+          <h3>Linked photo · same observation</h3>
+          {obs.photos.slice(0, 1).map((p) => (
+            <figure className="photo" key={p.media_id} style={{ margin: 0 }}>
+              <img src={p.url} alt={`Photo attached to the same iNaturalist observation (${p.media_id})`} loading="lazy" />
+              <figcaption>{p.attribution} · {p.license}{p.analysis ? '' : ' · image not analysed'}</figcaption>
+            </figure>
+          ))}
+        </section>
+      )}
+
+      <section>
+        <h3>Source and provenance</h3>
+        <dl className="kv">
+          <dt>Recording</dt><dd><a href={obs.media.source_url} target="_blank" rel="noreferrer">original file</a></dd>
+          {obs.media.observation_url && (<><dt>Observation</dt><dd><a href={obs.media.observation_url} target="_blank" rel="noreferrer">iNaturalist</a></dd></>)}
+          <dt>Licence</dt><dd>{obs.media.license}</dd>
+          <dt>Recordist</dt><dd>{obs.media.recordist}</dd>
+          <dt>Time (IST)</dt><dd>{obs.media.datetime_local?.slice(0, 16).replace('T', ' ') ?? 'not recorded'}</dd>
+          <dt>Site cell</dt><dd>{obs.media.site_id ?? '—'}</dd>
+          <dt>Split role</dt><dd>{obs.media.role}</dd>
+          <dt>Source label</dt><dd>{e.truth.label ? `${e.truth.common_name || e.truth.label}` : '—'}</dd>
+          <dt>Label status</dt><dd>{e.truth.pool === 'library' ? 'library species' : e.truth.pool === 'heldout' ? 'held out (simulated unknown)' : e.truth.pool === 'rare' ? 'outside library (rare)' : e.truth.pool}</dd>
+          <dt>Closed-set baseline</dt><dd>{e.baselines.closed_set}</dd>
+          <dt>Low-confidence baseline</dt><dd>{e.baselines.msp}</dd>
+        </dl>
+        <p className="meta" style={{ marginTop: 8 }}>Source labels are iNaturalist community identifications, shown for evaluation only and never used to decide this outcome.</p>
+        {obs.issues.length > 0 && <ul style={{ marginTop: 8 }}>{obs.issues.map((i) => <li className="issue" key={i}>{i}</li>)}</ul>}
+        <details className="prov" style={{ marginTop: 10 }}>
+          <summary>Processing history</summary>
+          <ol style={{ margin: 0, paddingLeft: 18 }}>{obs.processing.map((p) => <li key={p.step} className="meta"><strong style={{ color: 'var(--text)', fontWeight: 500 }}>{p.step}</strong> — {p.detail}</li>)}</ol>
+        </details>
+        <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+          <a className="btn small" href={`/api/export/${obs.media.media_id}.json`} download>Export JSON</a>
+          <a className="btn small" href={`/api/export/${obs.media.media_id}.html`} target="_blank" rel="noreferrer">Printable report</a>
+        </div>
+      </section>
+
+      {toast && (
+        <div className="toast" role="status">
+          Marked “{toast.label}”.
+          <button className="btn small" onClick={undo}>Undo</button>
+        </div>
+      )}
+    </aside>
+  )
+}

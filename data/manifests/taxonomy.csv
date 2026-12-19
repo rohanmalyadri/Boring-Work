@@ -1,0 +1,345 @@
+taxon_id,name,rank,species,genus,family,order,class,common_name,conservation_status,endemic_hint,wikipedia_url
+199,Amaurornis phoenicurus,species,Amaurornis phoenicurus,Amaurornis,Rallidae,Gruiformes,Aves,White-breasted Waterhen,,,https://en.wikipedia.org/wiki/Amaurornis phoenicurus
+728,Perdicula asiatica,species,Perdicula asiatica,Perdicula,Phasianidae,Galliformes,Aves,Jungle Bush-Quail,,,https://en.wikipedia.org/wiki/Perdicula asiatica
+737,Perdicula erythrorhyncha,species,Perdicula erythrorhyncha,Perdicula,Phasianidae,Galliformes,Aves,Painted Bush-Quail,,,https://en.wikipedia.org/wiki/Perdicula erythrorhyncha
+880,Gallus sonneratii,species,Gallus sonneratii,Gallus,Phasianidae,Galliformes,Aves,Grey Junglefowl,,,https://en.wikipedia.org/wiki/Gallus sonneratii
+882,Gallus gallus,species,Gallus gallus,Gallus,Phasianidae,Galliformes,Aves,Red Junglefowl,,,https://en.wikipedia.org/wiki/Gallus gallus
+1134,Galloperdix spadicea,species,Galloperdix spadicea,Galloperdix,Phasianidae,Galliformes,Aves,Red Spurfowl,,,https://en.wikipedia.org/wiki/Galloperdix spadicea
+1204,Pavo cristatus,species,Pavo cristatus,Pavo,Phasianidae,Galliformes,Aves,Indian Peafowl,,,https://en.wikipedia.org/wiki/Pavo cristatus
+1644,Centropus bengalensis,species,Centropus bengalensis,Centropus,Cuculidae,Cuculiformes,Aves,Lesser Coucal,,,https://en.wikipedia.org/wiki/Centropus bengalensis
+1677,Centropus sinensis,species,Centropus sinensis,Centropus,Cuculidae,Cuculiformes,Aves,Greater Coucal,,,https://en.wikipedia.org/wiki/Centropus sinensis
+1789,Clamator jacobinus,species,Clamator jacobinus,Clamator,Cuculidae,Cuculiformes,Aves,Pied Cuckoo,,,https://en.wikipedia.org/wiki/Clamator jacobinus
+1827,Cacomantis sonneratii,species,Cacomantis sonneratii,Cacomantis,Cuculidae,Cuculiformes,Aves,Banded Bay Cuckoo,,,https://en.wikipedia.org/wiki/Cacomantis sonneratii
+1902,Cuculus poliocephalus,species,Cuculus poliocephalus,Cuculus,Cuculidae,Cuculiformes,Aves,Lesser Cuckoo,,,https://en.wikipedia.org/wiki/Cuculus poliocephalus
+1904,Cuculus micropterus,species,Cuculus micropterus,Cuculus,Cuculidae,Cuculiformes,Aves,Indian Cuckoo,,,https://en.wikipedia.org/wiki/Cuculus micropterus
+1907,Cuculus canorus,species,Cuculus canorus,Cuculus,Cuculidae,Cuculiformes,Aves,Common Cuckoo,,,https://en.wikipedia.org/wiki/Cuculus canorus
+2212,Merops philippinus,species,Merops philippinus,Merops,Meropidae,Coraciiformes,Aves,Blue-tailed Bee-eater,,,https://en.wikipedia.org/wiki/Merops philippinus
+2229,Merops orientalis,species,Merops orientalis,Merops,Meropidae,Coraciiformes,Aves,Asian Green Bee-eater,,,https://en.wikipedia.org/wiki/Merops orientalis
+2245,Merops persicus,species,Merops persicus,Merops,Meropidae,Coraciiformes,Aves,Blue-cheeked Bee-eater,,,https://en.wikipedia.org/wiki/Merops persicus
+2250,Nyctyornis athertoni,species,Nyctyornis athertoni,Nyctyornis,Meropidae,Coraciiformes,Aves,Blue-bearded Bee-eater,,,https://en.wikipedia.org/wiki/Nyctyornis athertoni
+2293,Eurystomus orientalis,species,Eurystomus orientalis,Eurystomus,Coraciidae,Coraciiformes,Aves,Oriental Dollarbird,,,https://en.wikipedia.org/wiki/Eurystomus orientalis
+2366,Pelargopsis capensis,species,Pelargopsis capensis,Pelargopsis,Alcedinidae,Coraciiformes,Aves,Stork-billed Kingfisher,,,https://en.wikipedia.org/wiki/Pelargopsis capensis
+2599,Alcedo atthis,species,Alcedo atthis,Alcedo,Alcedinidae,Coraciiformes,Aves,Common Kingfisher,,,https://en.wikipedia.org/wiki/Alcedo atthis
+2662,Ceryle rudis,species,Ceryle rudis,Ceryle,Alcedinidae,Coraciiformes,Aves,Pied Kingfisher,,,https://en.wikipedia.org/wiki/Ceryle rudis
+2969,Streptopelia decaocto,species,Streptopelia decaocto,Streptopelia,Columbidae,Columbiformes,Aves,Eurasian Collared-Dove,,,https://en.wikipedia.org/wiki/Streptopelia decaocto
+3017,Columba livia,species,Columba livia,Columba,Columbidae,Columbiformes,Aves,Rock Pigeon,,,https://en.wikipedia.org/wiki/Columba livia
+3211,Ducula aenea,species,Ducula aenea,Ducula,Columbidae,Columbiformes,Aves,Green Imperial Pigeon,NT,,https://en.wikipedia.org/wiki/Ducula aenea
+3763,Pseudibis papillosa,species,Pseudibis papillosa,Pseudibis,Threskiornithidae,Pelecaniformes,Aves,Red-naped Ibis,,,https://en.wikipedia.org/wiki/Pseudibis papillosa
+3878,Tringa nebularia,species,Tringa nebularia,Tringa,Scolopacidae,Charadriiformes,Aves,Common Greenshank,,,https://en.wikipedia.org/wiki/Tringa nebularia
+3888,Tringa glareola,species,Tringa glareola,Tringa,Scolopacidae,Charadriiformes,Aves,Wood Sandpiper,,,https://en.wikipedia.org/wiki/Tringa glareola
+3978,Actitis hypoleucos,species,Actitis hypoleucos,Actitis,Scolopacidae,Charadriiformes,Aves,Common Sandpiper,,,https://en.wikipedia.org/wiki/Actitis hypoleucos
+4237,Tachybaptus ruficollis,species,Tachybaptus ruficollis,Tachybaptus,Podicipedidae,Podicipediformes,Aves,Little Grebe,,,https://en.wikipedia.org/wiki/Tachybaptus ruficollis
+4576,Metopidius indicus,species,Metopidius indicus,Metopidius,Jacanidae,Charadriiformes,Aves,Bronze-winged Jacana,,,https://en.wikipedia.org/wiki/Metopidius indicus
+4835,Himantopus himantopus,species,Himantopus himantopus,Himantopus,Recurvirostridae,Charadriiformes,Aves,Black-winged Stilt,,,https://en.wikipedia.org/wiki/Himantopus himantopus
+4871,Vanellus indicus,species,Vanellus indicus,Vanellus,Charadriidae,Charadriiformes,Aves,Red-wattled Lapwing,,,https://en.wikipedia.org/wiki/Vanellus indicus
+4943,Egretta garzetta,species,Egretta garzetta,Egretta,Ardeidae,Pelecaniformes,Aves,Little Egret,,,https://en.wikipedia.org/wiki/Egretta garzetta
+4951,Ardea purpurea,species,Ardea purpurea,Ardea,Ardeidae,Pelecaniformes,Aves,Purple Heron,,,https://en.wikipedia.org/wiki/Ardea purpurea
+4981,Nycticorax nycticorax,species,Nycticorax nycticorax,Nycticorax,Ardeidae,Pelecaniformes,Aves,Black-crowned Night Heron,,,https://en.wikipedia.org/wiki/Nycticorax nycticorax
+4993,Ardeola grayii,species,Ardeola grayii,Ardeola,Ardeidae,Pelecaniformes,Aves,Indian Pond-Heron,,,https://en.wikipedia.org/wiki/Ardeola grayii
+5158,Spilornis cheela,species,Spilornis cheela,Spilornis,Accipitridae,Accipitriformes,Aves,Crested Serpent-Eagle,,,https://en.wikipedia.org/wiki/Spilornis cheela
+5268,Milvus migrans,species,Milvus migrans,Milvus,Accipitridae,Accipitriformes,Aves,Black Kite,,,https://en.wikipedia.org/wiki/Milvus migrans
+5375,Butastur teesa,species,Butastur teesa,Butastur,Accipitridae,Accipitriformes,Aves,White-eyed Buzzard,,,https://en.wikipedia.org/wiki/Butastur teesa
+5406,Haliastur indus,species,Haliastur indus,Haliastur,Accipitridae,Accipitriformes,Aves,Brahminy Kite,,,https://en.wikipedia.org/wiki/Haliastur indus
+5536,Buceros bicornis,species,Buceros bicornis,Buceros,Bucerotidae,Bucerotiformes,Aves,Great Hornbill,VU,,https://en.wikipedia.org/wiki/Buceros bicornis
+5538,Ocyceros griseus,species,Ocyceros griseus,Ocyceros,Bucerotidae,Bucerotiformes,Aves,Malabar Grey Hornbill,VU,,https://en.wikipedia.org/wiki/Ocyceros griseus
+5540,Ocyceros birostris,species,Ocyceros birostris,Ocyceros,Bucerotidae,Bucerotiformes,Aves,Indian Grey Hornbill,,,https://en.wikipedia.org/wiki/Ocyceros birostris
+5555,Anthracoceros coronatus,species,Anthracoceros coronatus,Anthracoceros,Bucerotidae,Bucerotiformes,Aves,Malabar Pied Hornbill,NT,,https://en.wikipedia.org/wiki/Anthracoceros coronatus
+6612,Apus affinis,species,Apus affinis,Apus,Apodidae,Apodiformes,Aves,Little Swift,,,https://en.wikipedia.org/wiki/Apus affinis
+6676,Cypsiurus balasiensis,species,Cypsiurus balasiensis,Cypsiurus,Apodidae,Apodiformes,Aves,Asian Palm Swift,,,https://en.wikipedia.org/wiki/Cypsiurus balasiensis
+6891,Dendrocygna javanica,species,Dendrocygna javanica,Dendrocygna,Anatidae,Anseriformes,Aves,Lesser Whistling-Duck,,,https://en.wikipedia.org/wiki/Dendrocygna javanica
+7318,Mirafra javanica,species,Mirafra javanica,Mirafra,Alaudidae,Passeriformes,Aves,Singing Bushlark,,,https://en.wikipedia.org/wiki/Mirafra javanica
+7361,Galerida malabarica,species,Galerida malabarica,Galerida,Alaudidae,Passeriformes,Aves,Malabar Lark,,,https://en.wikipedia.org/wiki/Galerida malabarica
+7697,Cisticola juncidis,species,Cisticola juncidis,Cisticola,Cisticolidae,Passeriformes,Aves,Zitting Cisticola,,,https://en.wikipedia.org/wiki/Cisticola juncidis
+7710,Prinia inornata,species,Prinia inornata,Prinia,Cisticolidae,Passeriformes,Aves,Plain Prinia,,,https://en.wikipedia.org/wiki/Prinia inornata
+7711,Prinia socialis,species,Prinia socialis,Prinia,Cisticolidae,Passeriformes,Aves,Ashy Prinia,,,https://en.wikipedia.org/wiki/Prinia socialis
+7724,Prinia hodgsonii,species,Prinia hodgsonii,Prinia,Cisticolidae,Passeriformes,Aves,Gray-breasted Prinia,,,https://en.wikipedia.org/wiki/Prinia hodgsonii
+7727,Prinia sylvatica,species,Prinia sylvatica,Prinia,Cisticolidae,Passeriformes,Aves,Jungle Prinia,,,https://en.wikipedia.org/wiki/Prinia sylvatica
+7875,Oriolus xanthornus,species,Oriolus xanthornus,Oriolus,Oriolidae,Passeriformes,Aves,Black-hooded Oriole,,,https://en.wikipedia.org/wiki/Oriolus xanthornus
+7938,Aegithina tiphia,species,Aegithina tiphia,Aegithina,Aegithinidae,Passeriformes,Aves,Common Iora,,,https://en.wikipedia.org/wiki/Aegithina tiphia
+7957,Coracina macei,species,Coracina macei,Coracina,Campephagidae,Passeriformes,Aves,Indian Cuckooshrike,,,https://en.wikipedia.org/wiki/Coracina macei
+8026,Corvus macrorhynchos,species,Corvus macrorhynchos,Corvus,Corvidae,Passeriformes,Aves,Large-billed Crow,,,https://en.wikipedia.org/wiki/Corvus macrorhynchos
+8031,Corvus splendens,species,Corvus splendens,Corvus,Corvidae,Passeriformes,Aves,House Crow,,,https://en.wikipedia.org/wiki/Corvus splendens
+8079,Artamus fuscus,species,Artamus fuscus,Artamus,Artamidae,Passeriformes,Aves,Ashy Woodswallow,,,https://en.wikipedia.org/wiki/Artamus fuscus
+8264,Dicrurus leucophaeus,species,Dicrurus leucophaeus,Dicrurus,Dicruridae,Passeriformes,Aves,Ashy Drongo,,,https://en.wikipedia.org/wiki/Dicrurus leucophaeus
+8265,Dicrurus aeneus,species,Dicrurus aeneus,Dicrurus,Dicruridae,Passeriformes,Aves,Bronzed Drongo,,,https://en.wikipedia.org/wiki/Dicrurus aeneus
+8277,Dicrurus macrocercus,species,Dicrurus macrocercus,Dicrurus,Dicruridae,Passeriformes,Aves,Black Drongo,,,https://en.wikipedia.org/wiki/Dicrurus macrocercus
+8305,Dendrocitta vagabunda,species,Dendrocitta vagabunda,Dendrocitta,Corvidae,Passeriformes,Aves,Rufous Treepie,,,https://en.wikipedia.org/wiki/Dendrocitta vagabunda
+8308,Dendrocitta leucogastra,species,Dendrocitta leucogastra,Dendrocitta,Corvidae,Passeriformes,Aves,White-bellied Treepie,,,https://en.wikipedia.org/wiki/Dendrocitta leucogastra
+12007,Chloropsis aurifrons,species,Chloropsis aurifrons,Chloropsis,Chloropseidae,Passeriformes,Aves,Golden-fronted Leafbird,,,https://en.wikipedia.org/wiki/Chloropsis aurifrons
+12013,Irena puella,species,Irena puella,Irena,Irenidae,Passeriformes,Aves,Asian Fairy-bluebird,,,https://en.wikipedia.org/wiki/Irena puella
+12021,Lanius cristatus,species,Lanius cristatus,Lanius,Laniidae,Passeriformes,Aves,Brown Shrike,,,https://en.wikipedia.org/wiki/Lanius cristatus
+12035,Lanius schach,species,Lanius schach,Lanius,Laniidae,Passeriformes,Aves,Long-tailed Shrike,,,https://en.wikipedia.org/wiki/Lanius schach
+12910,Saxicola caprata,species,Saxicola caprata,Saxicola,Muscicapidae,Passeriformes,Aves,Pied Bushchat,,,https://en.wikipedia.org/wiki/Saxicola caprata
+13116,Ficedula nigrorufa,species,Ficedula nigrorufa,Ficedula,Muscicapidae,Passeriformes,Aves,Black-and-orange Flycatcher,,,http://en.wikipedia.org/wiki/Black-and-orange_flycatcher
+13380,Dicaeum erythrorhynchos,species,Dicaeum erythrorhynchos,Dicaeum,Dicaeidae,Passeriformes,Aves,Pale-billed Flowerpecker,,,https://en.wikipedia.org/wiki/Dicaeum erythrorhynchos
+13688,Motacilla cinerea,species,Motacilla cinerea,Motacilla,Motacillidae,Passeriformes,Aves,Grey Wagtail,,,https://en.wikipedia.org/wiki/Motacilla cinerea
+13709,Anthus rufulus,species,Anthus rufulus,Anthus,Motacillidae,Passeriformes,Aves,Paddyfield Pipit,,,https://en.wikipedia.org/wiki/Anthus rufulus
+13726,Anthus richardi,species,Anthus richardi,Anthus,Motacillidae,Passeriformes,Aves,Richard's Pipit,,,https://en.wikipedia.org/wiki/Anthus richardi
+13794,Ploceus philippinus,species,Ploceus philippinus,Ploceus,Ploceidae,Passeriformes,Aves,Baya Weaver,,,https://en.wikipedia.org/wiki/Ploceus philippinus
+13858,Passer domesticus,species,Passer domesticus,Passer,Passeridae,Passeriformes,Aves,House Sparrow,,,https://en.wikipedia.org/wiki/Passer domesticus
+13893,Lonchura punctulata,species,Lonchura punctulata,Lonchura,Estrildidae,Passeriformes,Aves,Scaly-breasted Munia,,,https://en.wikipedia.org/wiki/Lonchura punctulata
+13959,Amandava amandava,species,Amandava amandava,Amandava,Estrildidae,Passeriformes,Aves,Red Avadavat,,,https://en.wikipedia.org/wiki/Amandava amandava
+14388,Pitta brachyura,species,Pitta brachyura,Pitta,Pittidae,Passeriformes,Aves,Indian Pitta,,,https://en.wikipedia.org/wiki/Pitta brachyura
+14591,Pycnonotus jocosus,species,Pycnonotus jocosus,Pycnonotus,Pycnonotidae,Passeriformes,Aves,Red-whiskered Bulbul,,,https://en.wikipedia.org/wiki/Pycnonotus jocosus
+14593,Pycnonotus cafer,species,Pycnonotus cafer,Pycnonotus,Pycnonotidae,Passeriformes,Aves,Red-vented Bulbul,,,https://en.wikipedia.org/wiki/Pycnonotus cafer
+14610,Pycnonotus luteolus,species,Pycnonotus luteolus,Pycnonotus,Pycnonotidae,Passeriformes,Aves,White-browed Bulbul,,,http://en.wikipedia.org/wiki/White-browed_bulbul
+14613,Pycnonotus xantholaemus,species,Pycnonotus xantholaemus,Pycnonotus,Pycnonotidae,Passeriformes,Aves,Yellow-throated Bulbul,,,http://en.wikipedia.org/wiki/Yellow-throated_bulbul
+14813,Sitta frontalis,species,Sitta frontalis,Sitta,Sittidae,Passeriformes,Aves,Velvet-fronted Nuthatch,,,https://en.wikipedia.org/wiki/Sitta frontalis
+14869,Acridotheres fuscus,species,Acridotheres fuscus,Acridotheres,Sturnidae,Passeriformes,Aves,Jungle Myna,,,https://en.wikipedia.org/wiki/Acridotheres fuscus
+15093,Pellorneum ruficeps,species,Pellorneum ruficeps,Pellorneum,Pellorneidae,Passeriformes,Aves,Puff-throated Babbler,,,https://en.wikipedia.org/wiki/Pellorneum ruficeps
+15118,Alcippe poioicephala,species,Alcippe poioicephala,Alcippe,Leiothrichidae,Passeriformes,Aves,Brown-cheeked Fulvetta,,,http://en.wikipedia.org/wiki/Brown-cheeked_fulvetta
+15270,Pomatorhinus horsfieldii,species,Pomatorhinus horsfieldii,Pomatorhinus,Timaliidae,Passeriformes,Aves,Indian Scimitar-Babbler,,,http://en.wikipedia.org/wiki/Indian_scimitar_babbler
+15347,Orthotomus sutorius,species,Orthotomus sutorius,Orthotomus,Cisticolidae,Passeriformes,Aves,Common Tailorbird,,,https://en.wikipedia.org/wiki/Orthotomus sutorius
+15608,Dumetia hyperythra,species,Dumetia hyperythra,Dumetia,Timaliidae,Passeriformes,Aves,Tawny-bellied Babbler,,,http://en.wikipedia.org/wiki/Tawny-bellied_babbler
+15670,Chrysomma sinense,species,Chrysomma sinense,Chrysomma,Paradoxornithidae,Passeriformes,Aves,Yellow-eyed Babbler,,,http://en.wikipedia.org/wiki/Yellow-eyed_babbler
+18337,Picus chlorolophus,species,Picus chlorolophus,Picus,Picidae,Piciformes,Aves,Lesser Yellownape,,,https://en.wikipedia.org/wiki/Picus chlorolophus
+18418,Chrysocolaptes festivus,species,Chrysocolaptes festivus,Chrysocolaptes,Picidae,Piciformes,Aves,White-naped Woodpecker,,,https://en.wikipedia.org/wiki/Chrysocolaptes festivus
+18481,Hemicircus canente,species,Hemicircus canente,Hemicircus,Picidae,Piciformes,Aves,Heart-spotted Woodpecker,,,https://en.wikipedia.org/wiki/Hemicircus canente
+18911,Psittacula krameri,species,Psittacula krameri,Psittacula,Psittaculidae,Psittaciformes,Aves,Rose-ringed Parakeet,,,https://en.wikipedia.org/wiki/Psittacula krameri
+18912,Psittacula columboides,species,Psittacula columboides,Psittacula,Psittaculidae,Psittaciformes,Aves,Malabar Parakeet,,,https://en.wikipedia.org/wiki/Psittacula columboides
+18974,Loriculus vernalis,species,Loriculus vernalis,Loriculus,Psittaculidae,Psittaciformes,Aves,Vernal Hanging-Parrot,,,https://en.wikipedia.org/wiki/Loriculus vernalis
+19404,Caprimulgus indicus,species,Caprimulgus indicus,Caprimulgus,Caprimulgidae,Caprimulgiformes,Aves,Jungle Nightjar,,,https://en.wikipedia.org/wiki/Caprimulgus indicus
+19455,Caprimulgus asiaticus,species,Caprimulgus asiaticus,Caprimulgus,Caprimulgidae,Caprimulgiformes,Aves,Indian Nightjar,,,https://en.wikipedia.org/wiki/Caprimulgus asiaticus
+19466,Caprimulgus affinis,species,Caprimulgus affinis,Caprimulgus,Caprimulgidae,Caprimulgiformes,Aves,Savanna Nightjar,,,https://en.wikipedia.org/wiki/Caprimulgus affinis
+19509,Caprimulgus atripennis,species,Caprimulgus atripennis,Caprimulgus,Caprimulgidae,Caprimulgiformes,Aves,Jerdon's Nightjar,,,https://en.wikipedia.org/wiki/Caprimulgus atripennis
+19687,Batrachostomus moniliger,species,Batrachostomus moniliger,Batrachostomus,Podargidae,Podargiformes,Aves,Sri Lanka Frogmouth,,,https://en.wikipedia.org/wiki/Batrachostomus moniliger
+19871,Glaucidium radiatum,species,Glaucidium radiatum,Glaucidium,Strigidae,Strigiformes,Aves,Jungle Owlet,,,https://en.wikipedia.org/wiki/Glaucidium radiatum
+19922,Strix leptogrammica,species,Strix leptogrammica,Strix,Strigidae,Strigiformes,Aves,Brown Wood-Owl,,,https://en.wikipedia.org/wiki/Strix leptogrammica
+19943,Strix ocellata,species,Strix ocellata,Strix,Strigidae,Strigiformes,Aves,Mottled Wood-Owl,,,http://en.wikipedia.org/wiki/Mottled_wood_owl
+20012,Athene brama,species,Athene brama,Athene,Strigidae,Strigiformes,Aves,Spotted Owlet,,,https://en.wikipedia.org/wiki/Athene brama
+20234,Otus sunia,species,Otus sunia,Otus,Strigidae,Strigiformes,Aves,Oriental Scops-Owl,,,https://en.wikipedia.org/wiki/Otus sunia
+20343,Ketupa zeylonensis,species,Ketupa zeylonensis,Ketupa,Strigidae,Strigiformes,Aves,Brown Fish-Owl,,,https://en.wikipedia.org/wiki/Ketupa zeylonensis
+20800,Harpactes fasciatus,species,Harpactes fasciatus,Harpactes,Trogonidae,Trogoniformes,Aves,Malabar Trogon,,,https://en.wikipedia.org/wiki/Harpactes fasciatus
+20969,Upupa epops,species,Upupa epops,Upupa,Upupidae,Bucerotiformes,Aves,Common Hoopoe,,,https://en.wikipedia.org/wiki/Upupa epops
+21444,Duttaphrynus scaber,species,Duttaphrynus scaber,Duttaphrynus,Bufonidae,Anura,Amphibia,Schneider's Toad,,,http://en.wikipedia.org/wiki/Duttaphrynus_scaber
+24842,Microhyla ornata,species,Microhyla ornata,Microhyla,Microhylidae,Anura,Amphibia,Ornate Narrow-mouthed Toad,,,http://en.wikipedia.org/wiki/Microhyla_ornata
+25307,Nasikabatrachus sahyadrensis,species,Nasikabatrachus sahyadrensis,Nasikabatrachus,Nasikabatrachidae,Anura,Amphibia,Purple Frog,NT,,https://en.wikipedia.org/wiki/Nasikabatrachus sahyadrensis
+25725,Nyctibatrachus kempholeyensis,species,Nyctibatrachus kempholeyensis,Nyctibatrachus,Nyctibatrachidae,Anura,Amphibia,Kempholey Night Frog,,,https://en.wikipedia.org/wiki/Nyctibatrachus kempholeyensis
+25727,Nyctibatrachus sanctipalustris,species,Nyctibatrachus sanctipalustris,Nyctibatrachus,Nyctibatrachidae,Anura,Amphibia,Coorg night frog,EN,,http://en.wikipedia.org/wiki/Nyctibatrachus_sanctipalustris
+26093,Euphlyctis cyanophlyctis,species,Euphlyctis cyanophlyctis,Euphlyctis,Dicroglossidae,Anura,Amphibia,Common skittering frog,,,https://en.wikipedia.org/wiki/Euphlyctis cyanophlyctis
+26258,Hoplobatrachus tigerinus,species,Hoplobatrachus tigerinus,Hoplobatrachus,Dicroglossidae,Anura,Amphibia,Indus Valley Bullfrog,,,https://en.wikipedia.org/wiki/Hoplobatrachus tigerinus
+26284,Raorchestes charius,species,Raorchestes charius,Raorchestes,Rhacophoridae,Anura,Amphibia,Chari's bush frog,,,http://en.wikipedia.org/wiki/Raorchestes_charius
+26305,Raorchestes griet,species,Raorchestes griet,Raorchestes,Rhacophoridae,Anura,Amphibia,Griet's Bush Frog,VU,,http://en.wikipedia.org/wiki/Raorchestes_griet
+26310,Raorchestes tuberohumerus,species,Raorchestes tuberohumerus,Raorchestes,Rhacophoridae,Anura,Amphibia,Kudremukh Bush Frog,,,http://en.wikipedia.org/wiki/Raorchestes_tuberohumerus
+26350,Raorchestes beddomii,species,Raorchestes beddomii,Raorchestes,Rhacophoridae,Anura,Amphibia,Beddome's Bush Frog,,,http://en.wikipedia.org/wiki/Raorchestes_beddomii
+26419,Raorchestes glandulosus,species,Raorchestes glandulosus,Raorchestes,Rhacophoridae,Anura,Amphibia,Southern Bubble-nest Frog,VU,,https://en.wikipedia.org/wiki/Raorchestes glandulosus
+26431,Raorchestes tinniens,species,Raorchestes tinniens,Raorchestes,Rhacophoridae,Anura,Amphibia,Spotted Bush Frog,EN,,https://en.wikipedia.org/wiki/Raorchestes tinniens
+26433,Pseudophilautus wynaadensis,species,Pseudophilautus wynaadensis,Pseudophilautus,Rhacophoridae,Anura,Amphibia,Waynad bush frog,,,https://en.wikipedia.org/wiki/Pseudophilautus wynaadensis
+26555,Polypedates maculatus,species,Polypedates maculatus,Polypedates,Rhacophoridae,Anura,Amphibia,Chunam Tree Frog,,,http://en.wikipedia.org/wiki/Polypedates_maculatus
+33491,Calodactylodes aureus,species,Calodactylodes aureus,Calodactylodes,Gekkonidae,Squamata,Reptilia,Indian Golden Gecko,,,https://en.wikipedia.org/wiki/Calodactylodes aureus
+39579,Lissemys punctata,species,Lissemys punctata,Lissemys,Trionychidae,Testudines,Reptilia,Indian Flapshell Turtle,VU,,https://en.wikipedia.org/wiki/Lissemys punctata
+41376,Taphozous melanopogon,species,Taphozous melanopogon,Taphozous,Emballonuridae,Chiroptera,Mammalia,Black-bearded Tomb Bat,,,https://en.wikipedia.org/wiki/Taphozous melanopogon
+41566,Megaptera novaeangliae,species,Megaptera novaeangliae,Megaptera,Balaenopteridae,Artiodactyla,Mammalia,Humpback Whale,,,https://en.wikipedia.org/wiki/Megaptera novaeangliae
+41797,Martes gwatkinsii,species,Martes gwatkinsii,Martes,Mustelidae,Carnivora,Mammalia,Nilgiri Marten,VU,,https://en.wikipedia.org/wiki/Martes gwatkinsii
+42166,Axis axis,species,Axis axis,Axis,Cervidae,Artiodactyla,Mammalia,Chital,,,https://en.wikipedia.org/wiki/Axis axis
+43446,Macaca silenus,species,Macaca silenus,Macaca,Cercopithecidae,Primates,Mammalia,Lion-tailed Macaque,EN,,https://en.wikipedia.org/wiki/Macaca silenus
+43448,Macaca radiata,species,Macaca radiata,Macaca,Cercopithecidae,Primates,Mammalia,Bonnet Macaque,VU,,https://en.wikipedia.org/wiki/Macaca radiata
+43697,Elephas maximus,species,Elephas maximus,Elephas,Elephantidae,Proboscidea,Mammalia,Asian Elephant,EN,,https://en.wikipedia.org/wiki/Elephas maximus
+44575,Rattus rattus,species,Rattus rattus,Rattus,Muridae,Rodentia,Mammalia,Black Rat,,,https://en.wikipedia.org/wiki/Rattus rattus
+45935,Funambulus sublineatus,species,Funambulus sublineatus,Funambulus,Sciuridae,Rodentia,Mammalia,Nilgiri Palm Squirrel,VU,,http://en.wikipedia.org/wiki/Dusky_palm_squirrel
+45937,Funambulus tristriatus,species,Funambulus tristriatus,Funambulus,Sciuridae,Rodentia,Mammalia,Jungle Palm Squirrel,,,http://en.wikipedia.org/wiki/Jungle_palm_squirrel
+45938,Funambulus palmarum,species,Funambulus palmarum,Funambulus,Sciuridae,Rodentia,Mammalia,Three-striped Palm Squirrel,,,https://en.wikipedia.org/wiki/Funambulus palmarum
+45984,Petaurista philippensis,species,Petaurista philippensis,Petaurista,Sciuridae,Rodentia,Mammalia,Common Giant Flying Squirrel,,,https://en.wikipedia.org/wiki/Petaurista philippensis
+46030,Ratufa indica,species,Ratufa indica,Ratufa,Sciuridae,Rodentia,Mammalia,Indian Giant Squirrel,,,https://en.wikipedia.org/wiki/Ratufa indica
+46531,Suncus murinus,species,Suncus murinus,Suncus,Soricidae,Eulipotyphla,Mammalia,Asian House Shrew,,,https://en.wikipedia.org/wiki/Suncus murinus
+47144,Canis familiaris,species,Canis familiaris,Canis,Canidae,Carnivora,Mammalia,Domestic Dog,,,https://en.wikipedia.org/wiki/Canis familiaris
+51586,Euthalia aconthea,species,Euthalia aconthea,Euthalia,Nymphalidae,Lepidoptera,Insecta,Common Baron,,,https://en.wikipedia.org/wiki/Euthalia aconthea
+59848,Myophonus horsfieldii,species,Myophonus horsfieldii,Myophonus,Muscicapidae,Passeriformes,Aves,Malabar Whistling-Thrush,,,http://en.wikipedia.org/wiki/Malabar_whistling_thrush
+60439,Caesalpinia pulcherrima,species,Caesalpinia pulcherrima,Caesalpinia,Fabaceae,Fabales,Magnoliopsida,peacock flower,,,https://en.wikipedia.org/wiki/Caesalpinia pulcherrima
+62148,Chlidonias hybrida,species,Chlidonias hybrida,Chlidonias,Laridae,Charadriiformes,Aves,Whiskered Tern,,,https://en.wikipedia.org/wiki/Chlidonias hybrida
+62345,Duttaphrynus melanostictus,species,Duttaphrynus melanostictus,Duttaphrynus,Bufonidae,Anura,Amphibia,Asian Common Toad,,,https://en.wikipedia.org/wiki/Duttaphrynus melanostictus
+66189,Nyctibatrachus minimus,species,Nyctibatrachus minimus,Nyctibatrachus,Nyctibatrachidae,Anura,Amphibia,Miniature Night Frog,VU,,https://en.wikipedia.org/wiki/Nyctibatrachus minimus
+66358,Raorchestes anili,species,Raorchestes anili,Raorchestes,Rhacophoridae,Anura,Amphibia,Anil's Bush Frog,,,http://en.wikipedia.org/wiki/Raorchestes_anili
+66387,Raorchestes nerostagona,species,Raorchestes nerostagona,Raorchestes,Rhacophoridae,Anura,Amphibia,Kalpetta Yellow Bush Frog,VU,,http://en.wikipedia.org/wiki/Raorchestes_nerostagona
+66388,Raorchestes ochlandrae,species,Raorchestes ochlandrae,Raorchestes,Rhacophoridae,Anura,Amphibia,Ochlandra shrub frog,,,http://en.wikipedia.org/wiki/Raorchestes_ochlandrae
+66393,Raorchestes ponmudi,species,Raorchestes ponmudi,Raorchestes,Rhacophoridae,Anura,Amphibia,Ponmudi Bush Frog,,,http://en.wikipedia.org/wiki/Raorchestes_ponmudi
+68499,Psittacula cyanocephala,species,Psittacula cyanocephala,Psittacula,Psittaculidae,Psittaciformes,Aves,Plum-headed Parakeet,,,https://en.wikipedia.org/wiki/Psittacula cyanocephala
+70883,Pseudophilautus kani,species,Pseudophilautus kani,Pseudophilautus,Rhacophoridae,Anura,Amphibia,Kani Bushfrog,,,https://en.wikipedia.org/wiki/Pseudophilautus kani
+70908,Raorchestes akroparallagi,species,Raorchestes akroparallagi,Raorchestes,Rhacophoridae,Anura,Amphibia,Variable Bush Frog,,,http://en.wikipedia.org/wiki/Raorchestes_akroparallagi
+70909,Raorchestes chlorosomma,species,Raorchestes chlorosomma,Raorchestes,Rhacophoridae,Anura,Amphibia,Green-eyed Bush Frog,EN,,https://en.wikipedia.org/wiki/Raorchestes chlorosomma
+70913,Raorchestes jayarami,species,Raorchestes jayarami,Raorchestes,Rhacophoridae,Anura,Amphibia,Jayaram's Bush Frog,EN,,https://en.wikipedia.org/wiki/Raorchestes jayarami
+70919,Raorchestes sushili,species,Raorchestes sushili,Raorchestes,Rhacophoridae,Anura,Amphibia,Sushil's Bush Frog,EN,,http://en.wikipedia.org/wiki/Raorchestes_sushili
+71247,Gryllus bimaculatus,species,Gryllus bimaculatus,Gryllus,Gryllidae,Orthoptera,Insecta,Southern Field Cricket,,,https://en.wikipedia.org/wiki/Gryllus bimaculatus
+72571,Bubo bengalensis,species,Bubo bengalensis,Bubo,Strigidae,Strigiformes,Aves,Rock Eagle-Owl,,,https://en.wikipedia.org/wiki/Bubo bengalensis
+72667,Chloropsis jerdoni,species,Chloropsis jerdoni,Chloropsis,Chloropseidae,Passeriformes,Aves,Jerdon's Leafbird,,,https://en.wikipedia.org/wiki/Chloropsis jerdoni
+72846,Eumyias albicaudatus,species,Eumyias albicaudatus,Eumyias,Muscicapidae,Passeriformes,Aves,Nilgiri Flycatcher,,,http://en.wikipedia.org/wiki/Nilgiri_flycatcher
+73100,Nisaetus cirrhatus,species,Nisaetus cirrhatus,Nisaetus,Accipitridae,Accipitriformes,Aves,Changeable Hawk-Eagle,,,https://en.wikipedia.org/wiki/Nisaetus cirrhatus
+74113,Bos taurus,species,Bos taurus,Bos,Bovidae,Artiodactyla,Mammalia,Domestic Cattle,,,https://en.wikipedia.org/wiki/Bos taurus
+74526,Loris lydekkerianus,species,Loris lydekkerianus,Loris,Lorisidae,Primates,Mammalia,Grey Slender Loris,NT,,https://en.wikipedia.org/wiki/Loris lydekkerianus
+74659,Muntiacus vaginalis,species,Muntiacus vaginalis,Muntiacus,Cervidae,Artiodactyla,Mammalia,Northern Red Muntjac,,,https://en.wikipedia.org/wiki/Muntiacus vaginalis
+75053,Rusa unicolor,species,Rusa unicolor,Rusa,Cervidae,Artiodactyla,Mammalia,Sambar,VU,,https://en.wikipedia.org/wiki/Rusa unicolor
+81925,Bubalus bubalis,species,Bubalus bubalis,Bubalus,Bovidae,Artiodactyla,Mammalia,Domestic Water Buffalo,,,https://en.wikipedia.org/wiki/Bubalus bubalis
+96386,Cacomantis passerinus,species,Cacomantis passerinus,Cacomantis,Cuculidae,Cuculiformes,Aves,Grey-bellied Cuckoo,,,https://en.wikipedia.org/wiki/Cacomantis passerinus
+116797,Acrocephalus dumetorum,species,Acrocephalus dumetorum,Acrocephalus,Acrocephalidae,Passeriformes,Aves,Blyth's Reed Warbler,,,https://en.wikipedia.org/wiki/Acrocephalus dumetorum
+116806,Acrocephalus stentoreus,species,Acrocephalus stentoreus,Acrocephalus,Acrocephalidae,Passeriformes,Aves,Clamorous Reed Warbler,,,https://en.wikipedia.org/wiki/Acrocephalus stentoreus
+116875,Culicicapa ceylonensis,species,Culicicapa ceylonensis,Culicicapa,Stenostiridae,Passeriformes,Aves,Grey-headed Canary-Flycatcher,,,https://en.wikipedia.org/wiki/Culicicapa ceylonensis
+117026,Phylloscopus humei,species,Phylloscopus humei,Phylloscopus,Phylloscopidae,Passeriformes,Aves,Hume's Leaf Warbler,,,https://en.wikipedia.org/wiki/Phylloscopus humei
+117028,Phylloscopus inornatus,species,Phylloscopus inornatus,Phylloscopus,Phylloscopidae,Passeriformes,Aves,Yellow-browed Warbler,,,https://en.wikipedia.org/wiki/Phylloscopus inornatus
+117033,Phylloscopus magnirostris,species,Phylloscopus magnirostris,Phylloscopus,Phylloscopidae,Passeriformes,Aves,Large-billed Leaf Warbler,,,http://en.wikipedia.org/wiki/Large-billed_leaf_warbler
+117054,Phylloscopus trochiloides,species,Phylloscopus trochiloides,Phylloscopus,Phylloscopidae,Passeriformes,Aves,Greenish Warbler,,,https://en.wikipedia.org/wiki/Phylloscopus trochiloides
+117122,Tephrodornis pondicerianus,species,Tephrodornis pondicerianus,Tephrodornis,Vangidae,Passeriformes,Aves,Common Woodshrike,,,http://en.wikipedia.org/wiki/Common_woodshrike
+117175,Phylloscopus tytleri,species,Phylloscopus tytleri,Phylloscopus,Phylloscopidae,Passeriformes,Aves,Tytler's Leaf Warbler,,,http://en.wikipedia.org/wiki/Tytler's_leaf_warbler
+117215,Schoenicola platyurus,species,Schoenicola platyurus,Schoenicola,Locustellidae,Passeriformes,Aves,Broad-tailed Grassbird,NT,,http://en.wikipedia.org/wiki/Broad-tailed_grassbird
+118552,Felis catus,species,Felis catus,Felis,Felidae,Carnivora,Mammalia,Domestic Cat,,,https://en.wikipedia.org/wiki/Felis catus
+121531,Psittacula krameri manillensis,subspecies,Psittacula krameri,Psittacula,Psittaculidae,Psittaciformes,Aves,Indian Rose-ringed Parakeet,,,https://en.wikipedia.org/wiki/Psittacula krameri manillensis
+122767,Columba livia domestica,variety,Columba livia,Columba,Columbidae,Columbiformes,Aves,Feral Pigeon,,,https://en.wikipedia.org/wiki/Columba livia domestica
+130793,Panthera tigris tigris,subspecies,Panthera tigris,Panthera,Felidae,Carnivora,Mammalia,Bengal Tiger,EN,,https://en.wikipedia.org/wiki/Bengal_tiger
+134758,Nyctibatrachus poocha,species,Nyctibatrachus poocha,Nyctibatrachus,Nyctibatrachidae,Anura,Amphibia,Meowing Night Frog,NT,,http://en.wikipedia.org/wiki/Meowing_night_frog
+134810,Raorchestes kadalarensis,species,Raorchestes kadalarensis,Raorchestes,Rhacophoridae,Anura,Amphibia,Kadalar bush frog,NT,,https://en.wikipedia.org/wiki/Raorchestes kadalarensis
+134815,Raorchestes uthamani,species,Raorchestes uthamani,Raorchestes,Rhacophoridae,Anura,Amphibia,Uthaman's bush frog,NT,,http://en.wikipedia.org/wiki/Raorchestes_uthamani
+134972,Raorchestes luteolus,species,Raorchestes luteolus,Raorchestes,Rhacophoridae,Anura,Amphibia,Coorg Yellow Bush Frog,,,https://en.wikipedia.org/wiki/Raorchestes luteolus
+144458,Pernis ptilorhynchus,species,Pernis ptilorhynchus,Pernis,Accipitridae,Accipitriformes,Aves,Oriental Honey-buzzard,,,https://en.wikipedia.org/wiki/Pernis ptilorhynchus
+144482,Burhinus indicus,species,Burhinus indicus,Burhinus,Burhinidae,Charadriiformes,Aves,Indian Stone-curlew,,,https://en.wikipedia.org/wiki/Burhinus indicus
+144484,Vanellus malabaricus,species,Vanellus malabaricus,Vanellus,Charadriidae,Charadriiformes,Aves,Yellow-wattled Lapwing,,,https://en.wikipedia.org/wiki/Vanellus malabaricus
+144575,Hierococcyx varius,species,Hierococcyx varius,Hierococcyx,Cuculidae,Cuculiformes,Aves,Common Hawk-Cuckoo,,,https://en.wikipedia.org/wiki/Hierococcyx varius
+144718,Tephrodornis sylvicola,species,Tephrodornis sylvicola,Tephrodornis,Vangidae,Passeriformes,Aves,Malabar Woodshrike,,,http://en.wikipedia.org/wiki/Malabar_woodshrike
+144733,Oriolus kundoo,species,Oriolus kundoo,Oriolus,Oriolidae,Passeriformes,Aves,Indian Golden Oriole,,,https://en.wikipedia.org/wiki/Oriolus kundoo
+144736,Rhipidura albogularis,species,Rhipidura albogularis,Rhipidura,Rhipiduridae,Passeriformes,Aves,Spot-breasted Fantail,,,http://en.wikipedia.org/wiki/White-spotted_fantail
+144792,Cecropis daurica,species,Cecropis daurica,Cecropis,Hirundinidae,Passeriformes,Aves,Eastern Red-rumped Swallow,,,https://en.wikipedia.org/wiki/Eastern red-rumped swallow
+144925,Phylloscopus nitidus,species,Phylloscopus nitidus,Phylloscopus,Phylloscopidae,Passeriformes,Aves,Green Warbler,,,http://en.wikipedia.org/wiki/Green_warbler
+145031,Copsychus fulicatus,species,Copsychus fulicatus,Copsychus,Muscicapidae,Passeriformes,Aves,Indian Robin,,,https://en.wikipedia.org/wiki/Copsychus fulicatus
+145059,Larvivora brunnea,species,Larvivora brunnea,Larvivora,Muscicapidae,Passeriformes,Aves,Indian Blue Robin,,,http://en.wikipedia.org/wiki/Indian_blue_robin
+145085,Turdus simillimus,species,Turdus simillimus,Turdus,Turdidae,Passeriformes,Aves,Indian Blackbird,,,http://en.wikipedia.org/wiki/Indian_blackbird
+145092,Gracula indica,species,Gracula indica,Gracula,Sturnidae,Passeriformes,Aves,Southern Hill Myna,,,http://en.wikipedia.org/wiki/Southern_hill_myna
+145146,Leptocoma zeylonica,species,Leptocoma zeylonica,Leptocoma,Nectariniidae,Passeriformes,Aves,Purple-rumped Sunbird,,,http://en.wikipedia.org/wiki/Purple-rumped_sunbird
+145147,Leptocoma minima,species,Leptocoma minima,Leptocoma,Nectariniidae,Passeriformes,Aves,Crimson-backed Sunbird,,,https://en.wikipedia.org/wiki/Leptocoma minima
+145193,Cinnyris asiaticus,species,Cinnyris asiaticus,Cinnyris,Nectariniidae,Passeriformes,Aves,Purple Sunbird,,,https://en.wikipedia.org/wiki/Cinnyris asiaticus
+145203,Cinnyris lotenius,species,Cinnyris lotenius,Cinnyris,Nectariniidae,Passeriformes,Aves,Loten's Sunbird,,,https://en.wikipedia.org/wiki/Cinnyris lotenius
+145207,Motacilla tschutschensis,species,Motacilla tschutschensis,Motacilla,Motacillidae,Passeriformes,Aves,Eastern Yellow Wagtail,,,https://en.wikipedia.org/wiki/Motacilla tschutschensis
+197145,Arhopala amantes,species,Arhopala amantes,Arhopala,Lycaenidae,Lepidoptera,Insecta,Large Oakblue,,,https://en.wikipedia.org/wiki/Arhopala amantes
+201048,Treron affinis,species,Treron affinis,Treron,Columbidae,Columbiformes,Aves,Gray-fronted Green-Pigeon,,,https://en.wikipedia.org/wiki/Treron affinis
+201064,Lyncornis macrotis,species,Lyncornis macrotis,Lyncornis,Caprimulgidae,Caprimulgiformes,Aves,Great Eared-Nightjar,,,https://en.wikipedia.org/wiki/Lyncornis macrotis
+201113,Lalage melanoptera,species,Lalage melanoptera,Lalage,Campephagidae,Passeriformes,Aves,Black-headed Cuckooshrike,,,https://en.wikipedia.org/wiki/Lalage melanoptera
+201178,Iduna caligata,species,Iduna caligata,Iduna,Acrocephalidae,Passeriformes,Aves,Booted Warbler,,,http://en.wikipedia.org/wiki/Booted_warbler
+201215,Geokichla citrina,species,Geokichla citrina,Geokichla,Turdidae,Passeriformes,Aves,Orange-headed Thrush,,,https://en.wikipedia.org/wiki/Geokichla citrina
+204454,Acridotheres tristis,species,Acridotheres tristis,Acridotheres,Sturnidae,Passeriformes,Aves,Common Myna,,,https://en.wikipedia.org/wiki/Acridotheres tristis
+204490,Copsychus malabaricus,species,Copsychus malabaricus,Copsychus,Muscicapidae,Passeriformes,Aves,White-rumped Shama,,,https://en.wikipedia.org/wiki/Copsychus malabaricus
+204491,Copsychus saularis,species,Copsychus saularis,Copsychus,Muscicapidae,Passeriformes,Aves,Oriental Magpie-Robin,,,https://en.wikipedia.org/wiki/Copsychus saularis
+204501,Dicaeum concolor,species,Dicaeum concolor,Dicaeum,Dicaeidae,Passeriformes,Aves,Nilgiri Flowerpecker,,,https://en.wikipedia.org/wiki/Dicaeum concolor
+204502,Dicrurus paradiseus,species,Dicrurus paradiseus,Dicrurus,Dicruridae,Passeriformes,Aves,Greater Racket-tailed Drongo,,,https://en.wikipedia.org/wiki/Dicrurus paradiseus
+204504,Dinopium javanense,species,Dinopium javanense,Dinopium,Picidae,Piciformes,Aves,Common Flameback,,,https://en.wikipedia.org/wiki/Dinopium javanense
+204510,Eudynamys scolopaceus,species,Eudynamys scolopaceus,Eudynamys,Cuculidae,Cuculiformes,Aves,Asian Koel,,,https://en.wikipedia.org/wiki/Eudynamys scolopaceus
+204519,Halcyon smyrnensis,species,Halcyon smyrnensis,Halcyon,Alcedinidae,Coraciiformes,Aves,White-throated Kingfisher,,,https://en.wikipedia.org/wiki/Halcyon smyrnensis
+204523,Hypothymis azurea,species,Hypothymis azurea,Hypothymis,Monarchidae,Passeriformes,Aves,Black-naped Monarch,,,https://en.wikipedia.org/wiki/Hypothymis azurea
+204545,Motacilla flava,species,Motacilla flava,Motacilla,Motacillidae,Passeriformes,Aves,Western Yellow Wagtail,,,https://en.wikipedia.org/wiki/Motacilla flava
+204550,Ninox scutulata,species,Ninox scutulata,Ninox,Strigidae,Strigiformes,Aves,Brown Boobook,,,https://en.wikipedia.org/wiki/Ninox scutulata
+204559,Otus bakkamoena,species,Otus bakkamoena,Otus,Strigidae,Strigiformes,Aves,Indian Scops-Owl,,,https://en.wikipedia.org/wiki/Otus bakkamoena
+333822,Anser cygnoides domesticus,variety,Anser cygnoides,Anser,Anatidae,Anseriformes,Aves,Domestic Swan Goose,EN,,https://en.wikipedia.org/wiki/Anser cygnoides domesticus
+339691,Parus cinereus,species,Parus cinereus,Parus,Paridae,Passeriformes,Aves,Asian Tit,,,https://en.wikipedia.org/wiki/Parus cinereus
+367519,Psilopogon malabaricus,species,Psilopogon malabaricus,Psilopogon,Megalaimidae,Piciformes,Aves,Malabar Barbet,,,http://en.wikipedia.org/wiki/Malabar_barbet
+367521,Psilopogon haemacephalus,species,Psilopogon haemacephalus,Psilopogon,Megalaimidae,Piciformes,Aves,Coppersmith Barbet,,,http://en.wikipedia.org/wiki/Coppersmith_barbet
+367536,Psilopogon viridis,species,Psilopogon viridis,Psilopogon,Megalaimidae,Piciformes,Aves,White-cheeked Barbet,,,http://en.wikipedia.org/wiki/White-cheeked_barbet
+367550,Micropternus brachyurus,species,Micropternus brachyurus,Micropternus,Picidae,Piciformes,Aves,Rufous Woodpecker,,,http://en.wikipedia.org/wiki/Rufous_woodpecker
+370399,Tyto javanica,species,Tyto javanica,Tyto,Tytonidae,Strigiformes,Aves,Eastern Barn Owl,,,http://en.wikipedia.org/wiki/Eastern_barn_owl
+372673,Conocephalus melaenus,species,Conocephalus melaenus,Conocephalus,Tettigoniidae,Orthoptera,Insecta,Black-kneed Meadow Katydid,,,https://en.wikipedia.org/wiki/Conocephalus melaenus
+460626,Passer domesticus indicus,subspecies,Passer domesticus,Passer,Passeridae,Passeriformes,Aves,Indian House Sparrow,,,
+468160,Batocera rufomaculata,species,Batocera rufomaculata,Batocera,Cerambycidae,Coleoptera,Insecta,Mango Stem Borer,,,http://en.wikipedia.org/wiki/Batocera_rufomaculata
+472078,Todiramphus chloris,species,Todiramphus chloris,Todiramphus,Alcedinidae,Coraciiformes,Aves,Collared Kingfisher,,,https://en.wikipedia.org/wiki/Todiramphus chloris
+474332,Porphyrio poliocephalus,species,Porphyrio poliocephalus,Porphyrio,Rallidae,Gruiformes,Aves,Gray-headed Swamphen,,,http://en.wikipedia.org/wiki/Grey-headed_swamphen
+476244,Uperodon montanus,species,Uperodon montanus,Uperodon,Microhylidae,Anura,Amphibia,Jerdon's Narrow-mouthed Frog,NT,,https://en.wikipedia.org/wiki/Uperodon montanus
+476559,Uperodon variegatus,species,Uperodon variegatus,Uperodon,Microhylidae,Anura,Amphibia,White-bellied pug-snout frog,,,https://en.wikipedia.org/wiki/Uperodon variegatus
+476582,Uperodon taprobanicus,species,Uperodon taprobanicus,Uperodon,Microhylidae,Anura,Amphibia,Painted Globular Frog,,,https://en.wikipedia.org/wiki/Uperodon_taprobanicus
+481176,Milvus migrans govinda,subspecies,Milvus migrans,Milvus,Accipitridae,Accipitriformes,Aves,Indian Black Kite,,,
+489269,Rhipidura albogularis albogularis,subspecies,Rhipidura albogularis,Rhipidura,Rhipiduridae,Passeriformes,Aves,,,,
+495192,Acritillas indica,species,Acritillas indica,Acritillas,Pycnonotidae,Passeriformes,Aves,Yellow-browed Bulbul,,,http://en.wikipedia.org/wiki/Yellow-browed_bulbul
+497004,Microcarbo niger,species,Microcarbo niger,Microcarbo,Phalacrocoracidae,Suliformes,Aves,Little Cormorant,,,http://en.wikipedia.org/wiki/Little_cormorant
+508097,Chalcophaps indica,species,Chalcophaps indica,Chalcophaps,Columbidae,Columbiformes,Aves,Asian Emerald Dove,,,http://en.wikipedia.org/wiki/Common_emerald_dove
+512092,Sturnia pagodarum,species,Sturnia pagodarum,Sturnia,Sturnidae,Passeriformes,Aves,Brahminy Starling,,,http://en.wikipedia.org/wiki/Brahminy_starling
+512241,Corvus macrorhynchos culminatus,subspecies,Corvus macrorhynchos,Corvus,Corvidae,Passeriformes,Aves,Indian Jungle Crow,,,
+512431,Muscicapa dauurica,species,Muscicapa dauurica,Muscicapa,Muscicapidae,Passeriformes,Aves,Asian Brown Flycatcher,,,http://en.wikipedia.org/wiki/Asian_brown_flycatcher
+513968,Machlolophus nuchalis,species,Machlolophus nuchalis,Machlolophus,Paridae,Passeriformes,Aves,White-naped Tit,NT,,https://en.wikipedia.org/wiki/Machlolophus nuchalis
+517311,Microhyla laterite,species,Microhyla laterite,Microhyla,Microhylidae,Anura,Amphibia,laterite narrow-mouthed frog,EN,,http://en.wikipedia.org/wiki/Microhyla_laterite
+524794,Meleagris gallopavo domesticus,variety,Meleagris gallopavo,Meleagris,Phasianidae,Galliformes,Aves,Domestic Turkey,,,https://en.wikipedia.org/wiki/Meleagris gallopavo domesticus
+542358,Pernis ptilorhynchus orientalis,subspecies,Pernis ptilorhynchus,Pernis,Accipitridae,Accipitriformes,Aves,Oriental Honey-Buzzard (Northern),,,
+549464,Terpsiphone paradisi,species,Terpsiphone paradisi,Terpsiphone,Monarchidae,Passeriformes,Aves,Indian Paradise-Flycatcher,,,https://en.wikipedia.org/wiki/Terpsiphone paradisi
+550977,Coracias benghalensis indicus,subspecies,Coracias benghalensis,Coracias,Coraciidae,Coraciiformes,Aves,,NT,,
+558544,Sholicola major,species,Sholicola major,Sholicola,Muscicapidae,Passeriformes,Aves,Nilgiri Sholakili,NT,,https://en.wikipedia.org/wiki/Sholicola major
+558545,Sholicola albiventris,species,Sholicola albiventris,Sholicola,Muscicapidae,Passeriformes,Aves,White-bellied Sholakili,NT,,http://en.wikipedia.org/wiki/White-bellied_blue_robin
+558550,Motacilla maderaspatensis,species,Motacilla maderaspatensis,Motacilla,Motacillidae,Passeriformes,Aves,White-browed Wagtail,,,http://en.wikipedia.org/wiki/White-browed_wagtail
+558647,Geokichla citrina cyanota,subspecies,Geokichla citrina,Geokichla,Turdidae,Passeriformes,Aves,Indian Orange-headed Thrush,,,
+602390,Montecincla cachinnans,species,Montecincla cachinnans,Montecincla,Leiothrichidae,Passeriformes,Aves,Nilgiri Laughingthrush,NT,,https://en.wikipedia.org/wiki/Montecincla cachinnans
+602392,Montecincla fairbanki,species,Montecincla fairbanki,Montecincla,Leiothrichidae,Passeriformes,Aves,Palani Laughingthrush,NT,,https://en.wikipedia.org/wiki/Montecincla fairbanki
+605693,Upupa epops epops,subspecies,Upupa epops,Upupa,Upupidae,Bucerotiformes,Aves,Eurasian hoopoe,,,
+629477,Acridotheres tristis tristis,subspecies,Acridotheres tristis,Acridotheres,Sturnidae,Passeriformes,Aves,Common Myna (Common),,,
+636143,Centropus sinensis parroti,subspecies,Centropus sinensis,Centropus,Cuculidae,Cuculiformes,Aves,Greater Coucal (Southern),,,
+698070,Corvus splendens splendens,subspecies,Corvus splendens,Corvus,Corvidae,Passeriformes,Aves,,,,
+712155,Gaeana atkinsoni,species,Gaeana atkinsoni,Gaeana,Cicadidae,Hemiptera,Insecta,,,,http://en.wikipedia.org/wiki/Gaeana_atkinsoni
+712479,Rusa unicolor unicolor,subspecies,Rusa unicolor,Rusa,Cervidae,Artiodactyla,Mammalia,South Asian sambar deer,VU,,http://en.wikipedia.org/wiki/Sri_Lankan_sambar_deer
+714207,Platylomia larus,species,Platylomia larus,Platylomia,Cicadidae,Hemiptera,Insecta,,,,
+717333,Pericrocotus flammeus,species,Pericrocotus flammeus,Pericrocotus,Campephagidae,Passeriformes,Aves,Orange Minivet,,,http://en.wikipedia.org/wiki/Orange_minivet
+717507,Minervarya rufescens,species,Minervarya rufescens,Minervarya,Dicroglossidae,Anura,Amphibia,Malabar Wart Frog,NT,,https://en.wikipedia.org/wiki/Minervarya rufescens
+717622,Microhyla kodial,species,Microhyla kodial,Microhyla,Microhylidae,Anura,Amphibia,Mangaluru narrow-mouthed frog,,,https://en.wikipedia.org/wiki/Microhyla kodial
+718457,Hypsipetes ganeesa ganeesa,subspecies,Hypsipetes ganeesa,Hypsipetes,Pycnonotidae,Passeriformes,Aves,,,,
+720413,Caprimulgus asiaticus asiaticus,subspecies,Caprimulgus asiaticus,Caprimulgus,Caprimulgidae,Caprimulgiformes,Aves,,,,
+720427,Caprimulgus indicus indicus,subspecies,Caprimulgus indicus,Caprimulgus,Caprimulgidae,Caprimulgiformes,Aves,,,,
+721156,Chrysomma sinense hypoleucum,subspecies,Chrysomma sinense,Chrysomma,Paradoxornithidae,Passeriformes,Aves,,,,
+721233,Cinnyris asiaticus asiaticus,subspecies,Cinnyris asiaticus,Cinnyris,Nectariniidae,Passeriformes,Aves,,,,
+721271,Cinnyris lotenius hindustanicus,subspecies,Cinnyris lotenius,Cinnyris,Nectariniidae,Passeriformes,Aves,Indian Loten's sunbird,,,
+721873,Copsychus malabaricus malabaricus,subspecies,Copsychus malabaricus,Copsychus,Muscicapidae,Passeriformes,Aves,South Indian White Rumped Shama,,,
+721884,Copsychus saularis ceylonensis,subspecies,Copsychus saularis,Copsychus,Muscicapidae,Passeriformes,Aves,Oriental Magpie-Robin (Sri Lankan),,,
+722478,Cyornis tickelliae tickelliae,subspecies,Cyornis tickelliae,Cyornis,Muscicapidae,Passeriformes,Aves,,,,
+722599,Dendrocitta vagabunda parvula,subspecies,Dendrocitta vagabunda,Dendrocitta,Corvidae,Passeriformes,Aves,,,,
+722891,Dicrurus macrocercus macrocercus,subspecies,Dicrurus macrocercus,Dicrurus,Dicruridae,Passeriformes,Aves,Peninsular black drongo,,,https://en.wikipedia.org/wiki/Black_drongo
+723524,Eudynamys scolopaceus scolopaceus,subspecies,Eudynamys scolopaceus,Eudynamys,Cuculidae,Cuculiformes,Aves,Asian Koel (Indian),,,
+724420,Halcyon smyrnensis fusca,subspecies,Halcyon smyrnensis,Halcyon,Alcedinidae,Coraciiformes,Aves,White-throated Kingfisher (Indian),,,
+724585,Hierococcyx varius varius,subspecies,Hierococcyx varius,Hierococcyx,Cuculidae,Cuculiformes,Aves,Common Hawk-Cuckoo (Mainland),,,
+725322,Leptocoma zeylonica flaviventris,subspecies,Leptocoma zeylonica,Leptocoma,Nectariniidae,Passeriformes,Aves,Indian Purple-rumped Sunbird,,,
+729014,Pomatorhinus horsfieldii travancoreensis,subspecies,Pomatorhinus horsfieldii,Pomatorhinus,Timaliidae,Passeriformes,Aves,,,,
+729140,Prinia socialis socialis,subspecies,Prinia socialis,Prinia,Cisticolidae,Passeriformes,Aves,Peninsular Ashy Prinia,,,
+729589,Pycnonotus jocosus fuscicaudatus,subspecies,Pycnonotus jocosus,Pycnonotus,Pycnonotidae,Passeriformes,Aves,Southern red whiskered bulbul,,,
+730505,Spilornis cheela melanotis,subspecies,Spilornis cheela,Spilornis,Accipitridae,Accipitriformes,Aves,Crested Serpent-Eagle (South Indian),,,
+730740,Strix leptogrammica indranee,subspecies,Strix leptogrammica,Strix,Strigidae,Strigiformes,Aves,,,,
+732128,Vanellus indicus indicus,subspecies,Vanellus indicus,Vanellus,Charadriidae,Charadriiformes,Aves,White-necked Red-wattled Lapwing,,,
+746556,Odontomantis pulchra,species,Odontomantis pulchra,Odontomantis,Hymenopodidae,Mantodea,Insecta,,,,
+792949,Yungipicus nanus,species,Yungipicus nanus,Yungipicus,Picidae,Piciformes,Aves,Brown-capped Pygmy Woodpecker,,,http://en.wikipedia.org/wiki/Brown-capped_pygmy_woodpecker
+793155,Rubigula gularis,species,Rubigula gularis,Rubigula,Pycnonotidae,Passeriformes,Aves,Flame-throated Bulbul,,,https://en.wikipedia.org/wiki/Rubigula gularis
+793194,Arundinax aedon,species,Arundinax aedon,Arundinax,Acrocephalidae,Passeriformes,Aves,Thick-billed Warbler,,,http://en.wikipedia.org/wiki/Thick-billed_warbler
+793241,Montecincla meridionalis,species,Montecincla meridionalis,Montecincla,Leiothrichidae,Passeriformes,Aves,Ashambu Laughingthrush,VU,,https://en.wikipedia.org/wiki/Montecincla meridionalis
+793242,Cyornis pallidipes,species,Cyornis pallidipes,Cyornis,Muscicapidae,Passeriformes,Aves,White-bellied Blue Flycatcher,,,http://en.wikipedia.org/wiki/White-bellied_blue_flycatcher
+851014,Canis aureus,species,Canis aureus,Canis,Canidae,Carnivora,Mammalia,Golden Jackal,,,https://en.wikipedia.org/wiki/Canis aureus
+864438,Huechys beata,species,Huechys beata,Huechys,Cicadidae,Hemiptera,Insecta,,,,
+925140,Canis aureus naria,subspecies,Canis aureus,Canis,Canidae,Carnivora,Mammalia,Sri Lankan Jackal,,,https://en.wikipedia.org/wiki/Sri_Lankan_jackal
+925369,Platylomia amicta,species,Platylomia amicta,Platylomia,Cicadidae,Hemiptera,Insecta,,,,
+925975,Urva fusca,species,Urva fusca,Urva,Herpestidae,Carnivora,Mammalia,Indian Brown Mongoose,,,https://en.wikipedia.org/wiki/Indian_brown_mongoose
+963196,Semnopithecus johnii,species,Semnopithecus johnii,Semnopithecus,Cercopithecidae,Primates,Mammalia,Nilgiri Langur,VU,,https://en.wikipedia.org/wiki/Semnopithecus johnii
+979665,Coracias benghalensis,species,Coracias benghalensis,Coracias,Coraciidae,Coraciiformes,Aves,Indian Roller,NT,,https://en.wikipedia.org/wiki/Indian_roller
+979677,Cyornis tickelliae,species,Cyornis tickelliae,Cyornis,Muscicapidae,Passeriformes,Aves,Tickell's Blue Flycatcher,,,https://en.wikipedia.org/wiki/Cyornis tickelliae
+979697,Dinopium benghalense,species,Dinopium benghalense,Dinopium,Picidae,Piciformes,Aves,Black-rumped Flameback,,,https://en.wikipedia.org/wiki/Dinopium benghalense
+980260,Zosterops palpebrosus,species,Zosterops palpebrosus,Zosterops,Zosteropidae,Passeriformes,Aves,Indian White-eye,,,https://en.wikipedia.org/wiki/Indian_white-eye
+980288,Zosterops palpebrosus nilgiriensis,subspecies,Zosterops palpebrosus,Zosterops,Zosteropidae,Passeriformes,Aves,Nilgiri White-eye,,,
+1020873,Leptogenys processionalis,species,Leptogenys processionalis,Leptogenys,Formicidae,Hymenoptera,Insecta,,,,https://en.wikipedia.org/wiki/Leptogenys_processionalis
+1044596,Platypleura basiviridis,species,Platypleura basiviridis,Platypleura,Cicadidae,Hemiptera,Insecta,,,,
+1080054,Ratufa indica maxima,subspecies,Ratufa indica,Ratufa,Sciuridae,Rodentia,Mammalia,,,,
+1148549,Dundubia emanatura,species,Dundubia emanatura,Dundubia,Cicadidae,Hemiptera,Insecta,,,,
+1289411,Pterorhinus delesserti,species,Pterorhinus delesserti,Pterorhinus,Leiothrichidae,Passeriformes,Aves,Wayanad Laughingthrush,,,https://en.wikipedia.org/wiki/Wayanad_laughingthrush
+1289422,Argya affinis,species,Argya affinis,Argya,Leiothrichidae,Passeriformes,Aves,Yellow-billed Babbler,,,https://en.wikipedia.org/wiki/Argya affinis
+1289423,Argya striata,species,Argya striata,Argya,Leiothrichidae,Passeriformes,Aves,Jungle Babbler,,,https://en.wikipedia.org/wiki/Argya striata
+1289425,Argya subrufa,species,Argya subrufa,Argya,Leiothrichidae,Passeriformes,Aves,Rufous Babbler,,,https://en.wikipedia.org/wiki/Argya subrufa
+1289428,Argya malcolmi,species,Argya malcolmi,Argya,Leiothrichidae,Passeriformes,Aves,Large Grey Babbler,,,https://en.wikipedia.org/wiki/Argya malcolmi
+1289446,Dumetia atriceps,species,Dumetia atriceps,Dumetia,Timaliidae,Passeriformes,Aves,Dark-fronted Babbler,,,https://en.wikipedia.org/wiki/Dumetia atriceps
+1289501,Helopsaltes certhiola,species,Helopsaltes certhiola,Helopsaltes,Locustellidae,Passeriformes,Aves,Pallas's Grasshopper Warbler,,,https://en.wikipedia.org/wiki/Pallas's_grasshopper_warbler
+1289691,Ortygornis pondicerianus,species,Ortygornis pondicerianus,Ortygornis,Phasianidae,Galliformes,Aves,Grey Francolin,,,https://en.wikipedia.org/wiki/Grey_francolin
+1289851,Argya affinis affinis,subspecies,Argya affinis,Argya,Leiothrichidae,Passeriformes,Aves,Indian Yellow-billed Babbler,,,
+1306113,Chremistica seminigra,species,Chremistica seminigra,Chremistica,Cicadidae,Hemiptera,Insecta,,,,
+1363677,Raorchestes kollimalai,species,Raorchestes kollimalai,Raorchestes,Rhacophoridae,Anura,Amphibia,Kollimalai Bush Frog,,,https://en.wikipedia.org/wiki/Raorchestes kollimalai
+1376281,Pycnonotus cafer cafer,subspecies,Pycnonotus cafer,Pycnonotus,Pycnonotidae,Passeriformes,Aves,South Indian red-vented bulbul,,,
+1429228,Ducula cuprea,species,Ducula cuprea,Ducula,Columbidae,Columbiformes,Aves,Malabar Imperial Pigeon,,,https://en.wikipedia.org/wiki/Malabar_imperial_pigeon
+1441750,Ketupa nipalensis,species,Ketupa nipalensis,Ketupa,Strigidae,Strigiformes,Aves,Spot-bellied Eagle-Owl,,,https://en.wikipedia.org/wiki/Spot-bellied_eagle-owl
+1455918,Spilopelia chinensis,species,Spilopelia chinensis,Spilopelia,Columbidae,Columbiformes,Aves,Spotted Dove,,,https://en.wikipedia.org/wiki/Spilopelia chinensis
+1455922,Spilopelia senegalensis,species,Spilopelia senegalensis,Spilopelia,Columbidae,Columbiformes,Aves,Laughing Dove,,,https://en.wikipedia.org/wiki/Spilopelia senegalensis
+1505653,Icthyophaga leucogaster,species,Icthyophaga leucogaster,Icthyophaga,Accipitridae,Accipitriformes,Aves,White-bellied Sea-Eagle,,,https://en.wikipedia.org/wiki/Icthyophaga leucogaster
+1506391,Microtarsus priocephalus,species,Microtarsus priocephalus,Microtarsus,Pycnonotidae,Passeriformes,Aves,Grey-headed Bulbul,,,https://en.wikipedia.org/wiki/Microtarsus priocephalus
+1507447,Chrysocolaptes socialis,species,Chrysocolaptes socialis,Chrysocolaptes,Picidae,Piciformes,Aves,Malabar Flameback,,,https://en.wikipedia.org/wiki/Malabar_flameback
+1535523,Heliocopris ares,species,Heliocopris ares,Heliocopris,Scarabaeidae,Coleoptera,Insecta,,,,
+1583224,Tachyspiza badia,species,Tachyspiza badia,Tachyspiza,Accipitridae,Accipitriformes,Aves,Shikra,,,https://en.wikipedia.org/wiki/Tachyspiza badia
+1583227,Tachyspiza badia dussumieri,subspecies,Tachyspiza badia,Tachyspiza,Accipitridae,Accipitriformes,Aves,Indian shikra,,,
+1583799,Plocealauda affinis,species,Plocealauda affinis,Plocealauda,Alaudidae,Passeriformes,Aves,Jerdon's Bushlark,,,https://en.wikipedia.org/wiki/Jerdon's_bush_lark
+1583802,Plocealauda erythroptera,species,Plocealauda erythroptera,Plocealauda,Alaudidae,Passeriformes,Aves,Indian Bush Lark,,,https://en.wikipedia.org/wiki/Plocealauda erythroptera
+1594889,Indopurana cheeveeda,species,Indopurana cheeveeda,Indopurana,Cicadidae,Hemiptera,Insecta,,,,
+1595919,Phrynoderma karaavali,species,Phrynoderma karaavali,Phrynoderma,Dicroglossidae,Anura,Amphibia,Karaavali skittering frog,,,
+1641421,Pteropus medius,species,Pteropus medius,Pteropus,Pteropodidae,Chiroptera,Mammalia,Indian Flying Fox,NT,,https://en.wikipedia.org/wiki/Indian_flying_fox
+1649435,Ottugia cyanea,species,Ottugia cyanea,Ottugia,Cicadidae,Hemiptera,Insecta,,,,
+1649439,Trombonia pseudolinearis,species,Trombonia pseudolinearis,Trombonia,Cicadidae,Hemiptera,Insecta,,,,
+1676774,Asianopleura octoguttata,species,Asianopleura octoguttata,Asianopleura,Cicadidae,Hemiptera,Insecta,,,,
+1677651,Hylarana urbis,species,Hylarana urbis,Hylarana,Ranidae,Anura,Amphibia,Urban Golden-backed Frog,VU,,
+1677653,Hylarana intermedia,species,Hylarana intermedia,Hylarana,Ranidae,Anura,Amphibia,Rao's Intermediate Golden-backed Frog,,,https://en.wikipedia.org/wiki/Indosylvirana_intermedia

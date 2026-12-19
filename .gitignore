@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+frontend/dist/
+data/raw/
+data/work/
+data/cache/
+models_cache/
+*.sqlite
+*.sqlite-journal
+.DS_Store
