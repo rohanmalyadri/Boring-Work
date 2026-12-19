@@ -2,6 +2,9 @@ import { useCallback, useMemo, useRef } from 'react'
 import type { Outcome, SpectrogramMeta } from '../api'
 import { fmtHz, fmtTime } from '../api'
 
+const fmtBand = (lo: number, hi: number) =>
+  lo >= 1000 && hi >= 1000 ? `${(lo / 1000).toFixed(1)}–${(hi / 1000).toFixed(1)} kHz` : `${fmtHz(lo)}–${fmtHz(hi)}`
+
 export interface SpecEvent {
   event_id: string
   t0: number
@@ -134,7 +137,15 @@ export function Spectrogram({ spec, events, selectedId, onSelect, playhead, onSe
                 ) : (
                   <text className="bound-label" x={x(sel.t1)} y="14" dx="-4" textAnchor="end">{sel.t0.toFixed(2)}–{sel.t1.toFixed(2)} s</text>
                 )}
-                {sel.f_high != null && <text className="bound-label" x={x(sel.t0)} y={y(Math.min(sel.f_high * 1.08, spec.fmax_hz))} dx="4" dy="-4">{fmtHz(sel.f_high)}</text>}
+                {sel.f_high != null && sel.f_low != null && (() => {
+                  // one band label; above the box, or below it when the box reaches the time labels
+                  const hiF = Math.min(sel.f_high * 1.08, spec.fmax_hz)
+                  const nearTop = (1 - freqToFrac(hiF, spec)) * height < 30
+                  const loF = Math.max(sel.f_low / 1.08, spec.fmin_hz)
+                  return nearTop
+                    ? <text className="bound-label" x={x(sel.t0)} y={y(loF)} dx="4" dy="12">{fmtBand(sel.f_low, sel.f_high)}</text>
+                    : <text className="bound-label" x={x(sel.t0)} y={y(hiF)} dx="4" dy="-4">{fmtBand(sel.f_low, sel.f_high)}</text>
+                })()}
               </>
             )}
             {playhead !== null && playhead <= dur && (

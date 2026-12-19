@@ -31,11 +31,29 @@ Every event receives one of four outcomes, never a forced label:
 * **Known species** — close to the reference library, and the calibrated P(label correct) clears a threshold.
 * **Potentially unfamiliar** — strong biological evidence, but farther from the library than library recordings are from each other.
 * **Environmental noise** — the calibrated biological evidence is too weak (rain, wind, engines…).
-* **Ambiguous** — low signal, clipping, too short, or inside a calibrated grey zone. Canopy abstains.
+* **Ambiguous** — the signal is unusable (low SNR, clipping, too short), the call is biological but not strongly enough to be called unfamiliar, or it sits near the library without a confident label. Canopy abstains.
 
 ## Headline results (frozen test split)
 
-See [`docs/RESULTS.md`](docs/RESULTS.md) for every table. The headline numbers are filled in from that file after the final run (see *Status*).
+Test recordings come from recordists (for known species) and species (for unknowns) that were never
+used for fitting. See [`docs/RESULTS.md`](docs/RESULTS.md) for every table, and `docs/validation.json` for the raw values.
+
+| | Canopy | Closed-set classifier | Confidence threshold |
+|---|---|---|---|
+| Committed decisions that are right | **0.83** (coverage 0.92, CI 0.80–0.86) | 0.34 | 0.70 |
+| Unknown-species AUROC | **0.88** (CI 0.85–0.91) | — | 0.86 |
+| Unknown species wrongly named as library species | **0.08** | 1.00 | 0.09 |
+| Environmental noise kept out of species results | **0.99** | 0.00 | 0.00 |
+| Calibration error of the confidence shown (ECE) | **0.05** | — | 0.47 |
+| Known-species macro F1 (abstentions count as misses) | 0.62 | **0.78** | 0.62 |
+
+The last row is the price Canopy pays: it abstains or flags rather than naming. Other measured results:
+
+* **Fusion.** Sound plus the photo of the same observation reaches top-1 0.95, against 0.86 for audio alone and 0.74 for the photo alone (n = 43, so the CIs are wide).
+* **Discovery.** Unfamiliar calls cluster by species at ARI 0.75 on held-out recordings (shuffled control 0.00). 123 of 142 patterns recur across independent recordists.
+* **Ranking.** 96 % of the top 25 by priority are outside the library, against 40 % for "lowest confidence first" (base rate 0.50).
+* **Robustness.** Under rain at 10 dB SNR, known-species F1 falls from 0.58 to 0.44 while unknowns named as library species stay at or below 0.07.
+* **Negative result.** A frozen self-supervised encoder (Audio-MAE) did not transfer to fine-grained species, and a contrastive head adapted to this soundscape without labels helped only partly (calibration ARI 0.19 → 0.25, against 0.56 for BirdNET).
 
 ## How it works
 
@@ -133,7 +151,7 @@ about 3 GB on first download. Nothing is uploaded anywhere: imports stay in `dat
 ## Limitations (read before trusting a result)
 
 * **Simulated unknowns.** Unknowns are species held out from *our* library. BirdNET's embedding network was trained by its authors on many of them, so a truly undescribed species could look less distinct than these do.
-* **Close relatives.** The main remaining error is a close relative of a library species called known. The validation page shows a real case (a held-out bush frog called as its congener).
+* **False names remain.** 38 held-out test recordings still received a library name: 8 went to a close relative, 30 to another family. With one label per recording, some may be another bird in the same file. The validation page shows the most confident case, chosen by rule.
 * **Opportunistic citizen-science data.** Effort is uneven, so counts are not abundance. Recordings are short, and only the first 30 s are analysed.
 * **Small fusion sample.** Fusion is measured on the few test recordings whose observation also has a photo, so the CIs are wide.
 * **No pairing across studies.** Camera traps come from a different region and are evaluated separately. No image is ever shown as if it were captured with a recording.

@@ -96,7 +96,7 @@ export function Atlas({ clusterParam, focusParam }: { clusterParam: number | nul
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Show outcomes">
           {(['unfamiliar', 'ambiguous', 'known', 'noise', 'reference'] as const).map((o) => (
             <button key={o} className="chip" aria-pressed={show[o]} onClick={() => setShow((s) => ({ ...s, [o]: !s[o] }))}>
-              <span aria-hidden="true" style={{ color: COLORS[o], marginRight: 6 }}>●</span>{o === 'reference' ? 'Library' : o[0].toUpperCase() + o.slice(1)}
+              <span aria-hidden="true" className="dot" style={{ background: COLORS[o] }} />{o === 'reference' ? 'Library' : o[0].toUpperCase() + o.slice(1)}
             </button>
           ))}
           <span style={{ width: 8 }} />
@@ -198,7 +198,7 @@ export function Atlas({ clusterParam, focusParam }: { clusterParam: number | nul
                       <span>
                         <span className="mono" style={{ color: 'var(--amber)' }}>P{c.cluster_id}</span>{' '}
                         <span style={{ fontWeight: 600 }}>{c.n_recordings} recording{c.n_recordings === 1 ? '' : 's'} · {c.n_recordists} recordist{c.n_recordists === 1 ? '' : 's'}</span>
-                        <div className="meta">near {c.nearest_library_species[0]?.common_name || c.nearest_library_species[0]?.species} · {c.n_events} events</div>
+                        <div className="meta">{c.closest ? <>closest library call {c.closest.common_name || c.closest.species} <span className="mono">{c.closest.similarity.toFixed(2)}</span> · </> : null}{c.n_events} events</div>
                       </span>
                       <span className="mono faint">{fmt(c.top_priority ?? c.mean_priority)}</span>
                     </button>
@@ -230,6 +230,13 @@ function ClusterPanel({ d, onClose }: { d: ClusterDetail; onClose: () => void })
     finally { setBusy(false) }
   }
   const resetAll = () => { setExcl([]); setCollapse(false); setMute([]); setRes(null) }
+  const outRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // bring the before/after into view when the server answers
+    if (!res || !outRef.current) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    outRef.current.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+  }, [res])
   const nothing = !excl.length && !collapse && !mute.length
 
   return (
@@ -256,7 +263,8 @@ function ClusterPanel({ d, onClose }: { d: ClusterDetail; onClose: () => void })
           })}
         </div>
         <dl className="kv">
-          <dt>Nearest reference recordings</dt><dd style={{ fontFamily: 'var(--sans)' }}>{d.nearest_library_species.map((s) => s.common_name || s.species).join(', ')}</dd>
+          <dt>Closest library call</dt><dd style={{ fontFamily: 'var(--sans)' }}>{d.closest ? `${d.closest.common_name || d.closest.species} · similarity ${d.closest.similarity.toFixed(2)}` : '—'}</dd>
+          <dt>Members' nearest library species</dt><dd style={{ fontFamily: 'var(--sans)' }}>{d.nearest_library_species.map((s) => `${s.common_name || s.species} ×${s.n}`).join(', ')}</dd>
           <dt>Cohesion (events)</dt><dd>{fmt(d.cohesion)}</dd>
           <dt>Cohesion (background control)</dt><dd>{fmt(d.background_cohesion)}</dd>
           <dt>Dominant recordist share</dt><dd>{fmt(d.dominant_recordist_share)}</dd>
@@ -297,7 +305,7 @@ function ClusterPanel({ d, onClose }: { d: ClusterDetail; onClose: () => void })
           <button className="btn small" onClick={resetAll} disabled={!res && nothing}>Restore original</button>
         </div>
         {err && <p role="alert" style={{ color: 'var(--error)' }}>{err}</p>}
-        {res && <ChallengeOut r={res} />}
+        {res && <div ref={outRef} aria-live="polite"><ChallengeOut r={res} /></div>}
       </section>
     </>
   )
@@ -310,8 +318,8 @@ function ChallengeOut({ r }: { r: ChallengeResult }) {
     <div className="enter" style={{ display: 'flex', flexDirection: 'column', gap: 12 }} aria-live="polite">
       <span className={`status-pill ${good ? 'status-persists' : 'status-dissolves'}`}>{label}</span>
       <div className="ba">
-        <div><div className="meta">Before</div><div className="v">{r.before.n_events} ev · {r.before.n_recordists} rec</div><div className="meta mono">priority {fmt(r.before.priority, 3)} · rank {r.before.rank_among_clusters}/{r.before.n_clusters}</div></div>
-        <div><div className="meta">After</div><div className="v">{r.after ? `${r.after.n_events} ev · ${r.after.n_recordists} rec` : '—'}</div><div className="meta mono">{r.after ? `priority ${fmt(r.after.priority, 3)} · rank ${r.after.rank_among_clusters ?? '—'}/${r.after.n_clusters}` : 'no group'}</div></div>
+        <div><div className="meta">Before</div><div className="v">{r.before.n_recordists} recordists</div><div className="meta mono">{r.before.n_events} events · pattern priority {fmt(r.before.priority, 3)} · rank {r.before.rank_among_clusters}/{r.before.n_clusters}</div></div>
+        <div><div className="meta">After</div><div className="v">{r.after ? `${r.after.n_recordists} recordists` : '—'}</div><div className="meta mono">{r.after ? `${r.after.n_events} events · pattern priority ${fmt(r.after.priority, 3)} · rank ${r.after.rank_among_clusters ?? '—'}/${r.after.n_clusters}` : 'no group survives'}</div></div>
       </div>
       <p style={{ margin: 0 }}>{r.why}</p>
       {r.after && <Contributions contrib={r.after.contrib} priority={r.after.priority} />}

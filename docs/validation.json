@@ -1,0 +1,626 @@
+{
+ "status": "measured",
+ "generated_at": "2026-12-19T13:42:25.998256+00:00",
+ "command": "cd backend && python -m canopy.build && python -m canopy.evaluate",
+ "headline": [
+  {
+   "label": "Committed decisions that are right",
+   "value": 0.8303,
+   "delta": 0.4889,
+   "delta_label": "vs closed set",
+   "n": "908 rec \u00b7 coverage 0.92 \u00b7 CI 0.80\u20130.86"
+  },
+  {
+   "label": "Unknown-species AUROC",
+   "value": 0.8777,
+   "delta": 0.0169,
+   "delta_label": "vs confidence threshold",
+   "n": "812 rec \u00b7 95% CI 0.85\u20130.91"
+  },
+  {
+   "label": "Unknowns called a library species",
+   "value": 0.0841,
+   "delta": -0.9159,
+   "delta_label": "vs closed set",
+   "n": "452 rec",
+   "higher_better": false
+  },
+  {
+   "label": "Calibration error of shown confidence",
+   "value": 0.0462,
+   "delta": -0.4207,
+   "delta_label": "vs confidence threshold",
+   "n": "360 rec \u00b7 lower is better",
+   "higher_better": false
+  }
+ ],
+ "methods": [
+  {
+   "id": "closed",
+   "name": "Closed-set baseline",
+   "desc": "Library recogniser forced to name a library species for every recording (no rejection)."
+  },
+  {
+   "id": "msp",
+   "name": "Confidence threshold",
+   "desc": "Same recogniser; 'unfamiliar' when its top-class share is below a threshold fitted on calibration (Hendrycks & Gimpel 2017)."
+  },
+  {
+   "id": "canopy",
+   "name": "Canopy",
+   "desc": "Four outcomes from calibrated biological evidence, reference-library novelty and calibrated P(label correct), with a grey zone that abstains."
+  }
+ ],
+ "table": [
+  {
+   "metric": "Known species: macro F1 (abstentions count as misses)",
+   "key": "known_macro_f1",
+   "values": {
+    "closed": 0.7762,
+    "msp": 0.6169,
+    "canopy": 0.6152
+   },
+   "higher_better": true,
+   "n": 360
+  },
+  {
+   "metric": "Known species: precision of 'known' calls",
+   "key": "known_precision",
+   "values": {
+    "closed": 0.3818,
+    "msp": 0.8302,
+    "canopy": 0.8185
+   },
+   "higher_better": true,
+   "n": 812,
+   "note": "Correct species among all biological recordings called 'known' (wrong species or an unknown species called known both count against)."
+  },
+  {
+   "metric": "Unknown species: detection AUROC",
+   "key": "unknown_auroc",
+   "values": {
+    "closed": null,
+    "msp": 0.8608,
+    "canopy": 0.8777
+   },
+   "higher_better": true,
+   "n": 812,
+   "note": "Score: novelty percentile against the library (Canopy) or 1 \u2212 top share (threshold). The closed-set baseline has no unknown score."
+  },
+  {
+   "metric": "Unknown species: F1 for 'unfamiliar'",
+   "key": "unknown_f1",
+   "values": {
+    "closed": 0.0,
+    "msp": 0.7543,
+    "canopy": 0.805
+   },
+   "higher_better": true,
+   "n": 908
+  },
+  {
+   "metric": "Unknown species wrongly called a library species",
+   "key": "false_known_rate",
+   "values": {
+    "closed": 1.0,
+    "msp": 0.0863,
+    "canopy": 0.0841
+   },
+   "higher_better": false,
+   "n": 452
+  },
+  {
+   "metric": "Environmental noise kept out of species results",
+   "key": "noise_rejection",
+   "values": {
+    "closed": 0.0,
+    "msp": 0.0,
+    "canopy": 0.9896
+   },
+   "higher_better": true,
+   "n": 96,
+   "note": "Share of ESC-50 noise clips (rain, wind, engines, insects excluded) not reported as a species or unfamiliar call."
+  },
+  {
+   "metric": "Decisions committed (coverage)",
+   "key": "coverage",
+   "values": {
+    "closed": 1.0,
+    "msp": 1.0,
+    "canopy": 0.9152
+   },
+   "higher_better": true,
+   "n": 908,
+   "note": "Canopy abstains ('ambiguous') instead of guessing."
+  },
+  {
+   "metric": "Accuracy of committed decisions",
+   "key": "committed_accuracy",
+   "values": {
+    "closed": 0.3414,
+    "msp": 0.6971,
+    "canopy": 0.8303
+   },
+   "higher_better": true,
+   "n": 908
+  },
+  {
+   "metric": "Calibration error of the confidence shown (ECE, known species)",
+   "key": "ece",
+   "values": {
+    "closed": null,
+    "msp": 0.4669,
+    "canopy": 0.0462
+   },
+   "higher_better": false,
+   "n": 360,
+   "note": "Canopy shows calibrated P(label correct); the threshold baseline's top share is not calibrated."
+  }
+ ],
+ "split": {
+  "summary": {
+   "media_by_role_truth": {
+    "library/known": 1119,
+    "test/unknown_bio": 489,
+    "cal/unknown_bio": 591,
+    "cal/known": 374,
+    "test/known": 373,
+    "library/noise": 288,
+    "cal/noise": 96,
+    "test/noise": 96,
+    "unused/unknown_bio": 72
+   },
+   "species": {
+    "library": 62,
+    "held_out": 15,
+    "rare": 226
+   }
+  },
+  "rules": [
+   "Library species: \u2265 8 observations from \u2265 3 recordists; 20 % of eligible species held out entirely as unknowns.",
+   "Held-out and rare species split species-disjointly between calibration and test.",
+   "Library-species recordings split by recordist: 60 % library, 20 % calibration, 20 % test.",
+   "ESC-50 folds 1\u20133 library, 4 calibration, 5 test.",
+   "All thresholds, weights and model choices fitted on library + calibration; test scored once by this file.",
+   "Seed 20261219; split frozen in data/manifests/split.json."
+  ]
+ },
+ "confusion_test": {
+  "ambiguous": {
+   "known": 29,
+   "noise": 1,
+   "unknown_bio": 47
+  },
+  "known": {
+   "known": 254,
+   "noise": 0,
+   "unknown_bio": 38
+  },
+  "noise": {
+   "known": 0,
+   "noise": 94,
+   "unknown_bio": 10
+  },
+  "unfamiliar": {
+   "known": 77,
+   "noise": 1,
+   "unknown_bio": 357
+  }
+ },
+ "noise_resilience": {
+  "status": "measured",
+  "rows": [
+   {
+    "condition": "clean (15 s)",
+    "known_macro_f1": 0.5786,
+    "abstain": 0.1,
+    "noise_like": 0.0045,
+    "false_known_unknowns": 0.0727,
+    "n": 220
+   },
+   {
+    "condition": "rain 20 dB SNR",
+    "known_macro_f1": 0.5617,
+    "abstain": 0.0864,
+    "noise_like": 0.0227,
+    "false_known_unknowns": 0.0455,
+    "n": 220
+   },
+   {
+    "condition": "rain 10 dB SNR",
+    "known_macro_f1": 0.4399,
+    "abstain": 0.0727,
+    "noise_like": 0.0773,
+    "false_known_unknowns": 0.0455,
+    "n": 220
+   },
+   {
+    "condition": "rain 5 dB SNR",
+    "known_macro_f1": 0.3,
+    "abstain": 0.1045,
+    "noise_like": 0.1182,
+    "false_known_unknowns": 0.0364,
+    "n": 220
+   },
+   {
+    "condition": "rain 0 dB SNR",
+    "known_macro_f1": 0.2378,
+    "abstain": 0.1182,
+    "noise_like": 0.1818,
+    "false_known_unknowns": 0.0273,
+    "n": 220
+   }
+  ],
+  "note": "Derived test set: 220 test recordings (110 library species, 110 outside-library), first 15 s, mixed with ESC-50 fold-5 rain at fixed SNR. The full pipeline (segmentation, models, frozen decision rule) runs on each noisy copy."
+ },
+ "missing_modality": {
+  "status": "measured",
+  "rows": [
+   {
+    "condition": "Audio only",
+    "accuracy": 0.8605,
+    "n": 43
+   },
+   {
+    "condition": "Photo only",
+    "accuracy": 0.7442,
+    "n": 43,
+    "note": "BioCLIP 2 zero-shot over the library species; some iNaturalist 'photos' are habitat shots or spectrogram screenshots."
+   },
+   {
+    "condition": "Audio + photo (fused)",
+    "accuracy": 0.9535,
+    "n": 43,
+    "note": "Log-linear pooling, photo weight 0.5 chosen on 45 calibration recordings."
+   }
+  ],
+  "photo_weight": 0.5,
+  "n_cal": 45,
+  "conflicts_test": 4,
+  "unknown_photo_suggestion": {
+   "n": 109,
+   "top1": 0.578,
+   "top5": 0.7248
+  }
+ },
+ "camera_traps": {
+  "status": "measured",
+  "rows": [
+   {
+    "metric": "Empty frames recognised as empty",
+    "value": 0.8889,
+    "n": 18
+   },
+   {
+    "metric": "Annotated animals detected",
+    "value": 0.7447,
+    "n": 94
+   },
+   {
+    "metric": "Species top-1 accuracy (detected, annotated species)",
+    "value": 0.4531,
+    "n": 64
+   },
+   {
+    "metric": "Precision when Canopy commits a species name",
+    "value": 0.5682,
+    "n": 44
+   },
+   {
+    "metric": "'Unidentified' animals left unnamed (abstained)",
+    "value": 0.5,
+    "n": 6
+   }
+  ],
+  "t_detection": 0.65,
+  "t_name": 0.65,
+  "n_images": 232,
+  "n_sequences": 103,
+  "note": "Thresholds fitted on half of the camera sequences, scored on the other half. Separate study (Vietnam/Laos); never paired with the Indian audio."
+ },
+ "clustering": {
+  "status": "measured",
+  "rows": [
+   {
+    "space": "BirdNET embedding (chosen) \u00b7 events",
+    "ari": 0.718,
+    "nmi": 0.928,
+    "purity": 0.8727,
+    "n_clusters": 90,
+    "clustered_frac": 0.5768,
+    "stability_ari": 0.6177,
+    "nmi_recordist": 0.7657,
+    "n": 749
+   },
+   {
+    "space": "BirdNET embedding (chosen) \u00b7 recordings",
+    "ari": 0.7524,
+    "nmi": 0.936,
+    "purity": 0.8688,
+    "n_clusters": 78,
+    "clustered_frac": 0.5711,
+    "stability_ari": 0.5773,
+    "nmi_recordist": 0.7557,
+    "n": 387
+   },
+   {
+    "space": "Audio-MAE (self-supervised) \u00b7 events",
+    "ari": 0.4694,
+    "nmi": 0.8603,
+    "purity": 0.7775,
+    "n_clusters": 113,
+    "clustered_frac": 0.5821,
+    "stability_ari": 0.5714,
+    "nmi_recordist": 0.8012,
+    "n": 749
+   },
+   {
+    "space": "Audio-MAE (self-supervised) \u00b7 recordings",
+    "ari": 0.1197,
+    "nmi": 0.8216,
+    "purity": 0.6393,
+    "n_clusters": 98,
+    "clustered_frac": 0.4729,
+    "stability_ari": 0.5507,
+    "nmi_recordist": 0.801,
+    "n": 387
+   },
+   {
+    "space": "Self-supervised adapted (contrastive) \u00b7 events",
+    "ari": 0.5356,
+    "nmi": 0.8823,
+    "purity": 0.8352,
+    "n_clusters": 127,
+    "clustered_frac": 0.713,
+    "stability_ari": 0.5675,
+    "nmi_recordist": 0.8176,
+    "n": 749
+   },
+   {
+    "space": "Self-supervised adapted (contrastive) \u00b7 recordings",
+    "ari": 0.1595,
+    "nmi": 0.8405,
+    "purity": 0.7222,
+    "n_clusters": 125,
+    "clustered_frac": 0.5581,
+    "stability_ari": 0.5457,
+    "nmi_recordist": 0.816,
+    "n": 387
+   },
+   {
+    "space": "Random control (shuffled labels, events)",
+    "ari": 0.001,
+    "nmi": null,
+    "purity": null,
+    "n_clusters": 90,
+    "clustered_frac": 0.5768,
+    "stability_ari": null,
+    "nmi_recordist": null,
+    "n": 749
+   }
+  ],
+  "n_events": 749,
+  "n_species": 115,
+  "note": "'recordings' keeps one event per recording, so repeated calls inside one file cannot inflate agreement. Clusters are formed over all unfamiliar calibration+test events without labels; scores use test events only.",
+  "n_candidate_events": 2160,
+  "n_study_clusters": 142
+ },
+ "ranking": {
+  "status": "measured",
+  "rows": [
+   {
+    "k": 10,
+    "canopy": 0.9,
+    "low_confidence": 0.4,
+    "n_true": 452
+   },
+   {
+    "k": 25,
+    "canopy": 0.96,
+    "low_confidence": 0.4,
+    "n_true": 452
+   },
+   {
+    "k": 50,
+    "canopy": 0.96,
+    "low_confidence": 0.4,
+    "n_true": 452
+   },
+   {
+    "k": 100,
+    "canopy": 0.88,
+    "low_confidence": 0.45,
+    "n_true": 452
+   }
+  ],
+  "base_rate": 0.4978,
+  "note": "One item per test recording (its highest-priority event). Base rate of outside-library recordings: 0.50. Priority weights were set by hand before testing (documented in build.py); they were not tuned on test labels."
+ },
+ "latency": {
+  "host": "4 CPU cores, no GPU (this run)",
+  "audio processing per recording (median, s)": 1.596,
+  "audio processing per recording (p90, s)": 4.219,
+  "study build (s)": 164.7,
+  "queue API, 50 items (median ms)": 124.1,
+  "observation API (median ms)": 26.0
+ },
+ "failure_case": {
+  "media_id": "snd_1276308",
+  "event_id": "snd_1276308#e3",
+  "title": "A held-out Greater Coucal (Southern) was confidently called Blyth's Reed Warbler",
+  "description": "Greater Coucal (Southern) (Centropus sinensis) was never in the reference library. Canopy called this test recording Blyth's Reed Warbler (Acrocephalus dumetorum), from a different family, with calibrated P(label correct) 0.98 and cosine similarity 0.81 to its nearest reference \u2014 closer than 19 % of library clips are to their own neighbours. The two are not close relatives. The source label names one observed species for the whole recording, and this recording has 6 detected events, so the call Canopy matched may be another bird in the same recording; the label alone cannot tell, and only a listen resolves it. The evaluation counts it as an error either way. This case was chosen by rule (the most confident wrong 'known' call on held-out species), not picked by hand. It is why 'known' is phrased as 'closest library match', and why uncertain or low-SNR cases abstain."
+ },
+ "negative_result": "A frozen general-purpose self-supervised audio encoder did not transfer to fine-grained species. Audio-MAE (pre-trained without labels on AudioSet) reached 1-NN species accuracy 0.17 versus 0.77 for the BirdNET embedding (calibration recordings against the library), unknown-species AUROC 0.46 versus 0.79, and clustering ARI 0.12 versus 0.75 on held-out species. On held-out recordings its clusters follow species less (NMI 0.82 vs 0.94) and recordists more (recordist NMI 0.80 vs 0.76). Canopy therefore chooses the discovery space by measured agreement on the calibration split rather than assuming self-supervision helps. Adapting to this soundscape without labels helped only partly: a contrastive head trained on the study's own unlabelled windows (library and calibration recordings) raised calibration ARI from 0.19 (raw Audio-MAE) to 0.25, but stayed below the BirdNET embedding (0.56), so it was not selected; on held-out test recordings its ARI was 0.16. In the biological-vs-noise evidence model the self-supervised features do not add measurable signal (calibration AUROC 0.997 with, 0.996 without).",
+ "conclusion": "On recordings from recordists and species it never saw during fitting, 83% of the decisions Canopy commits to are right (closed-set classifier 34%, confidence threshold 70%), unknown species wrongly named as library species fall from 1.00 to 0.08, 99% of environmental noise stays out of the results, and the confidence shown is calibrated (ECE 0.05 against 0.47). The price is known-species recall: macro F1 is 0.62 against 0.78 for the closed set, because recordings of library species from new recordists are sometimes flagged unfamiliar or left undecided rather than named. Novelty against an explicit reference library separates unknown species with AUROC 0.88, a small margin over the confidence-threshold baseline (0.86); most of the gain comes from calibration, noise rejection and abstention rather than from ranking unknowns better. Of the 38 held-out recordings still given a library name, 8 went to a close relative (same genus or family) and 30 to another family (16 of those recordings contain more than one detected call, so another bird in the same recording may explain some of them; one label per recording cannot tell). The research conclusion is that open-set field triage is better served by measuring distance to verifiable references and abstaining when calibrated confidence is low than by thresholding a classifier's confidence; the false names that remain can only be resolved by listening and by new reference recordings.",
+ "criteria": [
+  {
+   "criterion": "1 \u00b7 Known-species identification accuracy",
+   "evidence": "Test macro F1 0.62 (abstentions counted as misses), precision of 'known' calls 0.82; recordist-disjoint test recordings.",
+   "status": "measured"
+  },
+  {
+   "criterion": "2 \u00b7 Unknown / novel species detection",
+   "evidence": "AUROC 0.88 vs 0.86 (confidence threshold); unknown F1 0.81; species-disjoint held-out and rare species.",
+   "status": "measured"
+  },
+  {
+   "criterion": "3 \u00b7 Multimodal data integration",
+   "evidence": "Audio + iNaturalist photo of the same observation fused by log-linear pooling: Audio only 0.86, Photo only 0.74, Audio + photo (fused) 0.95 (n=43). Geomodel plausibility and camera-trap triage reported separately.",
+   "status": "measured"
+  },
+  {
+   "criterion": "4 \u00b7 Noise resilience and uncertainty handling",
+   "evidence": "clean (15 s): F1 0.58, abstain 0.10 \u00b7 rain 20 dB SNR: F1 0.56, abstain 0.09 \u00b7 rain 10 dB SNR: F1 0.44, abstain 0.07 \u00b7 rain 5 dB SNR: F1 0.30, abstain 0.10 \u00b7 rain 0 dB SNR: F1 0.24, abstain 0.12. Noise rejection 0.99; ECE of shown confidence 0.05.",
+   "status": "measured"
+  },
+  {
+   "criterion": "5 \u00b7 Clustering quality for unknown patterns",
+   "evidence": "BirdNET embedding (chosen) \u00b7 events: ARI 0.72, stability 0.62; BirdNET embedding (chosen) \u00b7 recordings: ARI 0.75, stability 0.58; Audio-MAE (self-supervised) \u00b7 events: ARI 0.47, stability 0.57; Audio-MAE (self-supervised) \u00b7 recordings: ARI 0.12, stability 0.55; Self-supervised adapted (contrastive) \u00b7 events: ARI 0.54, stability 0.57; Self-supervised adapted (contrastive) \u00b7 recordings: ARI 0.16, stability 0.55",
+   "status": "measured"
+  },
+  {
+   "criterion": "6 \u00b7 Explainability and ecological interpretability",
+   "evidence": "Every decision lists measured evidence for and against, the nearest playable reference recordings, geomodel plausibility, quality flags and the priority's additive contributions; reviewers can challenge a cluster and see the recomputed result.",
+   "status": "implemented"
+  },
+  {
+   "criterion": "7 \u00b7 Overall functionality and innovation",
+   "evidence": "Import with audit \u2192 processing \u2192 frozen four-outcome decision \u2192 ranked queue \u2192 inspector with listening cursor \u2192 discovery atlas with reversible challenges \u2192 this validation, all on real public data.",
+   "status": "implemented"
+  }
+ ],
+ "requirements": [
+  {
+   "id": "A",
+   "requirement": "Preprocessing & integration",
+   "implementation": "Signature/size/decode audit, SHA-256 and perceptual-hash duplicates, IST time normalisation, taxonomy roll-up, coarse locations, one manifest for audio, photos and camera traps.",
+   "evidence": "data/manifests/sample_manifest.csv \u00b7 /api/audit"
+  },
+  {
+   "id": "B",
+   "requirement": "Acoustic & visual recognition",
+   "implementation": "BirdNET+ V3.0 windows \u2192 events split on caller change; SNR/flatness/clipping per event; BioCLIP 2 on photos; MegaDetector v6 + BioCLIP 2 on camera traps with blur/empty triage.",
+   "evidence": "Table above \u00b7 camera-trap results"
+  },
+  {
+   "id": "C",
+   "requirement": "Multimodal fusion",
+   "implementation": "Audio + same-observation photo pooled; disagreement flagged as a conflict; geomodel used as plausibility evidence only; missing modalities degrade to the remaining evidence.",
+   "evidence": "Missing-modality table"
+  },
+  {
+   "id": "D",
+   "requirement": "Self-supervised learning & discovery",
+   "implementation": "Audio-MAE (self-supervised) features and a contrastive head adapted to this study without labels; HDBSCAN on unfamiliar events in the space chosen on calibration among the three; background-window control; recordist and repeat diagnostics.",
+   "evidence": "Clustering table \u00b7 negative result"
+  },
+  {
+   "id": "E",
+   "requirement": "Open-set recognition",
+   "implementation": "Known / unfamiliar / noise / ambiguous, abstaining when calibrated confidence is low; held-out species never in library, head scores for them masked.",
+   "evidence": "Unknown AUROC, false-known rate, coverage"
+  },
+  {
+   "id": "F",
+   "requirement": "Ecological intelligence & explainability",
+   "implementation": "Geomodel plausibility and expected species outside the library; transparent priority; challenge-and-recompute; exports with 0.25\u00b0 locations.",
+   "evidence": "Inspector \u00b7 Atlas \u00b7 ranking precision"
+  }
+ ],
+ "provenance": [
+  {
+   "dataset": "iNaturalist research-grade sound observations (Kerala, Karnataka, Tamil Nadu, Goa)",
+   "licence": "CC0 / CC BY / CC BY-NC / CC BY-SA / CC BY-NC-SA, per file",
+   "url": "https://www.inaturalist.org",
+   "counts": "3436 media \u00b7 62 library species"
+  },
+  {
+   "dataset": "ESC-50 (Piczak 2015)",
+   "licence": "CC BY-NC 3.0",
+   "url": "https://github.com/karolpiczak/ESC-50",
+   "counts": "600 clips"
+  },
+  {
+   "dataset": "SWG Camera Traps (LILA BC)",
+   "licence": "CDLA-Permissive 1.0",
+   "url": "https://lila.science/datasets/swg-camera-traps",
+   "counts": "232 images"
+  }
+ ],
+ "ablations": [
+  {
+   "name": "Recogniser: BirdNET embedding",
+   "value": 0.7810530813606226,
+   "note": "calibration macro F1"
+  },
+  {
+   "name": "Recogniser: Audio-MAE embedding",
+   "value": 0.20001526968564648,
+   "note": "calibration macro F1"
+  },
+  {
+   "name": "Recogniser: both embeddings concatenated",
+   "value": 0.7085461097875927,
+   "note": "calibration macro F1"
+  },
+  {
+   "name": "Recogniser: BirdNET head, library species only",
+   "value": 0.718185948273949,
+   "note": "calibration macro F1"
+  },
+  {
+   "name": "Novelty score: k-NN distance, BirdNET space",
+   "value": 0.7900490302635075,
+   "note": "calibration AUROC, known vs held-out"
+  },
+  {
+   "name": "Novelty score: k-NN distance, Audio-MAE space",
+   "value": 0.45906818346496636,
+   "note": "calibration AUROC, known vs held-out"
+  },
+  {
+   "name": "Novelty score: k-NN distance, mean of both spaces",
+   "value": 0.7343139386034828,
+   "note": "calibration AUROC, known vs held-out"
+  },
+  {
+   "name": "Novelty score: classifier confidence (baseline)",
+   "value": 0.8477646547351642,
+   "note": "calibration AUROC, known vs held-out; baseline only, never eligible: Canopy's novelty must point to a playable reference recording"
+  },
+  {
+   "name": "Discovery space: Audio-MAE (self-supervised)",
+   "value": 0.18675940552812148,
+   "note": "calibration ARI vs held-out labels (NMI 0.75)"
+  },
+  {
+   "name": "Discovery space: BirdNET embedding",
+   "value": 0.5632331147307973,
+   "note": "calibration ARI vs held-out labels (NMI 0.85)"
+  },
+  {
+   "name": "Discovery space: self-supervised adapted head",
+   "value": 0.24820521273369325,
+   "note": "calibration ARI vs held-out labels (NMI 0.78)"
+  },
+  {
+   "name": "Biological evidence with self-supervised features",
+   "value": 0.9973060344827586,
+   "note": "calibration AUROC; without them 0.996"
+  },
+  {
+   "name": "Grey-zone width (novelty percentile)",
+   "value": 0.0,
+   "note": "fitted on calibration; 0 means no grey zone was worth its coverage cost"
+  }
+ ],
+ "evaluate_seconds": 997.9,
+ "error_anatomy": {
+  "n": 38,
+  "same_genus": 4,
+  "same_family": 4,
+  "different_family": 30,
+  "unknown_taxonomy": 0,
+  "different_family_multi_event": 16
+ }
+}

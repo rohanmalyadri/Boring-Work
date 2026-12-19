@@ -32,7 +32,7 @@ def explain(e: dict, th: dict, cluster: dict | None, common: dict[str, str], nea
         reason = (f"Matches the library species {name}: calibrated probability {fmt(pc)} that this label is correct, "
                   f"nearest library clip similarity {fmt(e['sim_top_bn'])}.")
         ev_for.append(f"Calibrated P(label correct) = {fmt(pc)} (threshold {fmt(th['t_known_p_correct'])}).")
-        ev_for.append(f"Closer to library references than {100 * (1 - nov):.0f}% of the library's own spread (novelty percentile {fmt(nov)}).")
+        ev_for.append(f"Closer to its nearest library clips than {100 * (1 - nov):.0f}% of library clips are to theirs (novelty percentile {fmt(nov)}).")
         if geo is not None and geo >= 0.05:
             ev_for.append(f"BirdNET geomodel expects {name} at this place and week (score {fmt(geo)}).")
         if geo is not None and geo < 0.05:
@@ -46,7 +46,7 @@ def explain(e: dict, th: dict, cluster: dict | None, common: dict[str, str], nea
         headline = f"Recurring unfamiliar call · P{cluster['cluster_id']}" if cluster and cluster.get("n_recordists", 1) > 1 else "Unfamiliar call"
         far = ("farther from the library than any library clip is from its own nearest neighbours" if nov >= 0.995
                else f"farther from the library than {100 * nov:.0f}% of library clips are from their nearest neighbours")
-        reason = (f"Strong biological evidence ({fmt(pb)}), {far}. Closest reference recording: {near} "
+        reason = (f"Strong biological evidence ({fmt(pb)}), {far}. This call's closest library recording: {near} "
                   f"(similarity {fmt(e['sim_top_bn'])}).")
         ev_for.append(f"Biological evidence {fmt(pb)} (calibrated against environmental-noise references).")
         ev_for.append(f"Novelty percentile {fmt(nov)} versus library self-distances (threshold {fmt(th['t_novelty_percentile'])}).")
@@ -94,7 +94,7 @@ def explain(e: dict, th: dict, cluster: dict | None, common: dict[str, str], nea
         if pb < th["t_bio_strong_for_unfamiliar"] and nov >= th["t_novelty_percentile"]:
             reasons.append(f"it is unlike the library but biological evidence is only moderate ({fmt(pb)})")
         reason = "Canopy abstains: " + ("; ".join(reasons) or "evidence is weak or conflicting") + "."
-        ev_for.append(f"Closest reference recording: {near} (similarity {fmt(e['sim_top_bn'])}); classifier's best library label {name} (P correct {fmt(pc)}).")
+        ev_for.append(f"This call's closest library recording: {near} (similarity {fmt(e['sim_top_bn'])}); classifier's best library label {name} (P correct {fmt(pc)}).")
         ev_against.append("Evidence does not clear any decision threshold; no label is assigned.")
         resolve.append("Listen to the selection and compare it with the nearest reference.")
         resolve.append("A longer or cleaner recording of the same caller.")

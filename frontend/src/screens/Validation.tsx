@@ -65,7 +65,7 @@ export function Validation() {
       </section>
 
       <section>
-        <h2 className="h-section">Baseline versus Canopy, same events</h2>
+        <h2 className="h-section">Baselines versus Canopy, same recordings</h2>
         <p className="muted" style={{ maxWidth: '80ch' }}>All methods see identical test recordings (recordist-disjoint for library species, species-disjoint for unknowns, ESC-50 fold 5 for noise). Thresholds were fitted on the calibration split before the test split was scored.</p>
         <div className="panel" style={{ padding: '6px 18px', overflowX: 'auto' }}>
           <table className="vtable">
@@ -151,7 +151,7 @@ export function Validation() {
             </>
           ) : <p className="muted">Not measured — {v.camera_traps?.reason ?? 'image pipeline not run'}</p>}
         </section>
-        <section className="panel" style={{ gridColumn: 'span 12', padding: 22 }}>
+        <section className="panel" style={{ gridColumn: 'span 6', padding: 22 }}>
           <h2 className="h-card">Latency on this host</h2>
           <dl className="kv" style={{ marginTop: 14 }}>
             {Object.entries(v.latency).map(([k, x]) => <Fragment key={k}><dt>{k}</dt><dd>{typeof x === 'number' ? fmt(x) : x}</dd></Fragment>)}

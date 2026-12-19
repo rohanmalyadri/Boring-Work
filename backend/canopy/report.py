@@ -60,6 +60,12 @@ def run() -> Path:
     L += ["", "## Latency (this host)", ""] + [f"- {k}: {f(x) if isinstance(x, float) else x}" for k, x in v["latency"].items()]
     if v.get("failure_case"):
         L += ["", "## A genuine failure", "", f"**{v['failure_case']['title']}** (`{v['failure_case']['event_id']}`)", "", v["failure_case"]["description"]]
+    an = v.get("error_anatomy")
+    if an:
+        L += ["", f"How the {an['n']} held-out recordings still given a library name relate to that name (taxonomy of the source label):", "",
+              "| Relation | Recordings |", "|---|---|",
+              f"| Same genus | {an['same_genus']} |", f"| Same family | {an['same_family']} |",
+              f"| Different family | {an['different_family']} (of which {an['different_family_multi_event']} contain more than one detected call) |"]
     L += ["", "## Negative result", "", v["negative_result"], "", "## Research conclusion", "", v["conclusion"]]
     L += ["", "## Design choices measured on the calibration split", "", "| Choice | Value | Note |", "|---|---|---|"]
     L += [f"| {a['name']} | {f(a['value'], 3)} | {a['note']} |" for a in v.get("ablations", [])]
@@ -67,6 +73,14 @@ def run() -> Path:
     out = ROOT / "docs" / "RESULTS.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text("\n".join(L) + "\n")
+    # the machine-readable results travel with the repository (data/work is not committed);
+    # refuse to copy anything that looks like a precise coordinate
+    import re
+
+    raw = json.dumps(v, indent=1)
+    if re.search(r'"(lat|lon|latitude|longitude)[^"]*":\s*-?\d+\.\d{3,}', raw):
+        raise SystemExit("validation.json holds precise coordinates; not copied to docs/")
+    (ROOT / "docs" / "validation.json").write_text(raw + "\n")
     print(out)
     return out
 

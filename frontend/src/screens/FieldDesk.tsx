@@ -27,7 +27,7 @@ export function queueTitle(i: EventSummary) {
 
 function queueDetail(i: EventSummary) {
   if (i.outcome === 'unfamiliar' && i.cluster !== null && (i.cluster_recordists ?? 0) > 1)
-    return `${i.cluster_recordings} recordings · ${i.cluster_recordists} recordists${i.nearest ? ` · nearest ${i.nearest.common_name || i.nearest.species} ${i.nearest.similarity.toFixed(2)}` : ''}`
+    return `${i.cluster_recordings} recordings · ${i.cluster_recordists} recordists${i.nearest ? ` · closest library call ${i.nearest.common_name || i.nearest.species} ${i.nearest.similarity.toFixed(2)}` : ''}`
   if ((i.outcome === 'unfamiliar' || i.outcome === 'ambiguous') && i.nearest)
     return `nearest library call: ${i.nearest.common_name || i.nearest.species} · similarity ${i.nearest.similarity.toFixed(2)}`
   return i.explanation?.reason ?? ''
@@ -38,13 +38,14 @@ export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: St
   const [filter, setFilter] = useState<string>(params.get('f') ?? sessionStorage.getItem('canopy.filter') ?? '')
   const [items, setItems] = useState<EventSummary[] | null>(null)
   const [total, setTotal] = useState(0)
+  const [qcounts, setQcounts] = useState<Record<string, number>>({})
   const [obs, setObs] = useState<Observation | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
 
   const loadQueue = useCallback(() => {
     const src = filter === 'import' ? 'import' : ''
-    api.queue(filter === 'import' ? '' : filter, 150, src).then((q) => { setItems(q.items); setTotal(q.total) }).catch((e) => setErr(e.message))
+    api.queue(filter === 'import' ? '' : filter, 150, src).then((q) => { setItems(q.items); setTotal(q.total); if (q.counts) setQcounts(q.counts) }).catch((e) => setErr(e.message))
   }, [filter])
   useEffect(() => { loadQueue(); sessionStorage.setItem('canopy.filter', filter) }, [loadQueue, filter])
 
@@ -98,7 +99,7 @@ export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: St
   if (items && items.length === 0 && !filter) return <EmptyDesk onImport={onImport} />
 
   const top = items?.[0]
-  const counts = study?.outcomes_review ?? {}
+  const counts = qcounts
 
   if (mode === 'inspect' && obs && selected) {
     const idx = items?.findIndex((x) => x.media_id === obs.media.media_id) ?? -1
@@ -144,7 +145,7 @@ export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: St
               <p className="line">
                 <strong>{study.patterns.recurring_across_recordists} unfamiliar patterns recur across independent recordists.</strong>{' '}
                 {top && top.outcome === 'unfamiliar' && top.cluster !== null
-                  ? <>The first, P{top.cluster}, was heard by {top.cluster_recordists} recordists in {top.cluster_recordings} recordings{top.nearest ? <>; its closest library call reaches only {top.nearest.similarity.toFixed(2)} similarity</> : null}.</>
+                  ? <>The first, P{top.cluster}, was heard by {top.cluster_recordists} recordists in {top.cluster_recordings} recordings{top.nearest ? <>; the closest any of its calls comes to the library is {top.nearest.similarity.toFixed(2)} similarity ({top.nearest.common_name || top.nearest.species})</> : null}.</>
                   : <>Start at the top of the queue.</>}
               </p>
             )}

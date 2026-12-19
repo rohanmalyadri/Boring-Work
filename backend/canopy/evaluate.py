@@ -439,9 +439,128 @@ def failure_case(ev: pd.DataFrame, common: dict, tax: pd.DataFrame) -> dict | No
             "description": (f"{tn} ({r.truth_label}) was never in the reference library. Canopy called this test recording "
                             f"{pn} ({r.species_pred}), from {rel}, with calibrated P(label correct) {r.p_correct:.2f} and cosine similarity "
                             f"{r.sim_top_bn:.2f} to its nearest reference — closer than {100 * (1 - r.novelty_pct):.0f} % of library clips are to their own neighbours. "
-                            "Novelty against a reference library cannot separate a species from a close relative that sounds alike; only an expert "
-                            "listen or a reference recording of the missing species resolves it. This is why 'known' is phrased as 'closest library match', "
-                            "and why low-SNR or grey-zone cases abstain.")}
+                            + (("Novelty against a reference library cannot separate a species from a close relative that sounds alike; only an expert "
+                                "listen or a reference recording of the missing species resolves it. ") if rel != "a different family" else
+                               (f"The two are not close relatives. The source label names one observed species for the whole recording, and this "
+                                f"recording has {int(r.n_events_in_rec)} detected events, so the call Canopy matched may be another bird in the same "
+                                "recording; the label alone cannot tell, and only a listen resolves it. The evaluation counts it as an error either way. "))
+                            + "This case was chosen by rule (the most confident wrong 'known' call on held-out species), not picked by hand. "
+                            "It is why 'known' is phrased as 'closest library match', and why uncertain or low-SNR cases abstain.")}
+
+
+def error_anatomy(ev: pd.DataFrame, tax: pd.DataFrame) -> dict:
+    """How held-out species that were wrongly given a library name relate to that name (taxonomy only)."""
+    t = ev[(ev.role == "test") & (ev.primary == 1) & (ev.truth == "unknown_bio") & (ev.outcome == "known")]
+    genus = dict(zip(tax.species, tax.genus))
+    fam = dict(zip(tax.species, tax.family))
+    out = {"n": int(len(t)), "same_genus": 0, "same_family": 0, "different_family": 0, "unknown_taxonomy": 0,
+           "different_family_multi_event": 0}
+    for a, b, n in zip(t.truth_label, t.species_pred, t.n_events_in_rec):
+        if genus.get(a) and genus.get(a) == genus.get(b):
+            out["same_genus"] += 1
+        elif fam.get(a) and fam.get(a) == fam.get(b):
+            out["same_family"] += 1
+        elif not fam.get(a) or not fam.get(b):
+            out["unknown_taxonomy"] += 1
+        else:
+            out["different_family"] += 1
+            out["different_family_multi_event"] += int(n > 1)
+    return out
+
+
+def conclusion_text(val: dict, an: dict) -> str:
+    kf, au = val["known_macro_f1"], val["unknown_auroc"]
+    close = an["same_genus"] + an["same_family"]
+    return (
+        f"On recordings from recordists and species it never saw during fitting, {val['committed_accuracy']['canopy']:.0%} of the decisions Canopy commits to are right "
+        f"(closed-set classifier {val['committed_accuracy']['closed']:.0%}, confidence threshold {val['committed_accuracy']['msp']:.0%}), unknown species wrongly named as "
+        f"library species fall from {val['false_known_rate']['closed']:.2f} to {val['false_known_rate']['canopy']:.2f}, {val['noise_rejection']['canopy']:.0%} of environmental "
+        f"noise stays out of the results, and the confidence shown is calibrated (ECE {val['ece']['canopy']:.2f} against {val['ece']['msp']:.2f}). "
+        f"The price is known-species recall: macro F1 is {kf['canopy']:.2f} against {kf['closed']:.2f} for the closed set, because "
+        "recordings of library species from new recordists are sometimes flagged unfamiliar or left undecided rather than named. "
+        f"Novelty against an explicit reference library separates unknown species with AUROC {au['canopy']:.2f}, "
+        f"{'a small margin over' if 0 < au['canopy'] - au['msp'] < 0.03 else 'above' if au['canopy'] > au['msp'] else 'not above'} the confidence-threshold baseline ({au['msp']:.2f}); "
+        "most of the gain comes from calibration, noise rejection and abstention rather than from ranking unknowns better. "
+        f"Of the {an['n']} held-out recordings still given a library name, {close} went to a close relative (same genus or family) and "
+        f"{an['different_family']} to another family ({an['different_family_multi_event']} of those recordings contain more than one detected call, "
+        "so another bird in the same recording may explain some of them; one label per recording cannot tell). "
+        "The research conclusion is that open-set field triage is better served by measuring distance to verifiable references and abstaining "
+        "when calibrated confidence is low than by thresholding a classifier's confidence; the false names that remain can only be resolved "
+        "by listening and by new reference recordings.")
+
+
+def criteria_and_reqs(val: dict, fus: dict, rob: dict, clus: dict) -> tuple[list, list]:
+    kf, au = val["known_macro_f1"], val["unknown_auroc"]
+    crit = [
+        {"criterion": "1 · Known-species identification accuracy",
+         "evidence": f"Test macro F1 {kf['canopy']:.2f} (abstentions counted as misses), precision of 'known' calls {val['known_precision']['canopy']:.2f}; recordist-disjoint test recordings.",
+         "status": "measured"},
+        {"criterion": "2 · Unknown / novel species detection",
+         "evidence": f"AUROC {au['canopy']:.2f} vs {au['msp']:.2f} (confidence threshold); unknown F1 {val['unknown_f1']['canopy']:.2f}; species-disjoint held-out and rare species.",
+         "status": "measured"},
+        {"criterion": "3 · Multimodal data integration",
+         "evidence": (f"Audio + iNaturalist photo of the same observation fused by log-linear pooling: " +
+                      ", ".join(f"{r['condition']} {r2(r['accuracy'])}" for r in fus["rows"]) + f" (n={fus['rows'][0]['n']}). "
+                      f"Geomodel plausibility and camera-trap triage reported separately." if fus.get("status") == "measured"
+                      else f"Fusion not measured: {fus.get('reason')}"),
+         "status": "measured" if fus.get("status") == "measured" else "partial"},
+        {"criterion": "4 · Noise resilience and uncertainty handling",
+         "evidence": ((" · ".join(f"{r['condition']}: F1 {r2(r['known_macro_f1'])}, abstain {r2(r['abstain'])}" for r in rob["rows"]) + ". ")
+                      if rob.get("status") == "measured" else "Noise mixing not run in this evaluation. ")
+                     + f"Noise rejection {val['noise_rejection']['canopy']:.2f}; ECE of shown confidence {val['ece']['canopy']:.2f}.",
+         "status": "measured" if rob.get("status") == "measured" else "partial"},
+        {"criterion": "5 · Clustering quality for unknown patterns",
+         "evidence": "; ".join(f"{r['space']}: ARI {r2(r['ari'])}, stability {r2(r['stability_ari'])}" for r in clus.get("rows", []) if r.get('stability_ari') is not None),
+         "status": "measured" if clus.get("status") == "measured" else "partial"},
+        {"criterion": "6 · Explainability and ecological interpretability",
+         "evidence": "Every decision lists measured evidence for and against, the nearest playable reference recordings, geomodel plausibility, quality flags and the priority's additive contributions; reviewers can challenge a cluster and see the recomputed result.",
+         "status": "implemented"},
+        {"criterion": "7 · Overall functionality and innovation",
+         "evidence": "Import with audit → processing → frozen four-outcome decision → ranked queue → inspector with listening cursor → discovery atlas with reversible challenges → this validation, all on real public data.",
+         "status": "implemented"},
+    ]
+    reqs = [
+        {"id": "A", "requirement": "Preprocessing & integration", "implementation": "Signature/size/decode audit, SHA-256 and perceptual-hash duplicates, IST time normalisation, taxonomy roll-up, coarse locations, one manifest for audio, photos and camera traps.",
+         "evidence": "data/manifests/sample_manifest.csv · /api/audit"},
+        {"id": "B", "requirement": "Acoustic & visual recognition", "implementation": "BirdNET+ V3.0 windows → events split on caller change; SNR/flatness/clipping per event; BioCLIP 2 on photos; MegaDetector v6 + BioCLIP 2 on camera traps with blur/empty triage.",
+         "evidence": "Table above · camera-trap results"},
+        {"id": "C", "requirement": "Multimodal fusion", "implementation": "Audio + same-observation photo pooled; disagreement flagged as a conflict; geomodel used as plausibility evidence only; missing modalities degrade to the remaining evidence.",
+         "evidence": "Missing-modality table"},
+        {"id": "D", "requirement": "Self-supervised learning & discovery", "implementation": "Audio-MAE (self-supervised) features and a contrastive head adapted to this study without labels; HDBSCAN on unfamiliar events in the space chosen on calibration among the three; background-window control; recordist and repeat diagnostics.",
+         "evidence": "Clustering table · negative result"},
+        {"id": "E", "requirement": "Open-set recognition", "implementation": "Known / unfamiliar / noise / ambiguous, abstaining when calibrated confidence is low; held-out species never in library, head scores for them masked.",
+         "evidence": "Unknown AUROC, false-known rate, coverage"},
+        {"id": "F", "requirement": "Ecological intelligence & explainability", "implementation": "Geomodel plausibility and expected species outside the library; transparent priority; challenge-and-recompute; exports with 0.25° locations.",
+         "evidence": "Inspector · Atlas · ranking precision"},
+    ]
+    return crit, reqs
+
+
+NICE = {"birdnet_emb": "BirdNET embedding", "ssl_emb": "Audio-MAE embedding", "concat": "both embeddings concatenated",
+        "birdnet_head_library": "BirdNET head, library species only", "knn_birdnet": "k-NN distance, BirdNET space",
+        "knn_ssl": "k-NN distance, Audio-MAE space", "knn_mean": "k-NN distance, mean of both spaces",
+        "msp": "classifier confidence (baseline)", "ssl_audiomae": "Audio-MAE (self-supervised)",
+        "birdnet_embedding": "BirdNET embedding", "ssl_adapted": "self-supervised adapted head"}
+
+
+def ablations(bm: dict, th: dict) -> list[dict]:
+    n = lambda k: NICE.get(k, k)  # noqa: E731
+    abl = [{"name": f"Recogniser: {n(k)}", "value": v, "note": "calibration macro F1"} for k, v in bm.get("recogniser_cal_macro_f1", {}).items()]
+    abl += [{"name": f"Novelty score: {n(k)}", "value": v,
+             "note": "calibration AUROC, known vs held-out" + ("; baseline only, never eligible: Canopy's novelty must point to a playable reference recording" if k == "msp" else "")}
+            for k, v in bm.get("novelty_cal_auroc", {}).items()]
+    for k, v in bm.get("discovery", {}).get("cal_scores", {}).items():
+        abl.append({"name": f"Discovery space: {n(k)}", "value": v["ari"], "note": f"calibration ARI vs held-out labels (NMI {v['nmi']:.2f})"})
+    ba = bm.get("bio_cal_auroc")
+    if ba:
+        abl.append({"name": "Biological evidence with self-supervised features", "value": ba["with_ssl"], "note": f"calibration AUROC; without them {ba['without_ssl']:.3f}"})
+    abl.append({"name": "Grey-zone width (novelty percentile)", "value": round(th["t_novelty_percentile"] - th["t_known_below_novelty"], 3),
+                "note": "fitted on calibration; 0 means no grey zone was worth its coverage cost"})
+    return abl
+
+
+def r2(x) -> str:
+    return "n/m" if x is None else f"{x:.2f}"
 
 
 def negative_result(build_meta: dict, clus: dict, Xbn, Xssl, ev) -> str:
@@ -475,15 +594,15 @@ def negative_result(build_meta: dict, clus: dict, Xbn, Xssl, ev) -> str:
                    f"(library and calibration recordings) raised calibration ARI from {m_:.2f} (raw Audio-MAE) to {a:.2f}, "
                    f"{'but stayed below' if (b or 0) > a else 'and overtook'} the BirdNET embedding ({b:.2f}), so it was "
                    f"{'not ' if chosen != 'ssl_adapted' else ''}selected"
-                   + (f"; on held-out test recordings its ARI was {ada_test}." if ada_test is not None else "."))
+                   + (f"; on held-out test recordings its ARI was {r2(ada_test)}." if ada_test is not None else "."))
     else:
         ada_txt = ""
     return (f"A frozen general-purpose self-supervised audio encoder did not transfer to fine-grained species. Audio-MAE (pre-trained without labels "
             f"on AudioSet) reached 1-NN species accuracy {a_ssl:.2f} versus {a_bn:.2f} for the BirdNET embedding (calibration recordings against the library), "
             f"unknown-species AUROC {au.get('knn_ssl', float('nan')):.2f} versus {au.get('knn_birdnet', float('nan')):.2f}, "
-            f"and clustering ARI {ari_ssl if ari_ssl is not None else 'n/m'} versus {ari_bn if ari_bn is not None else 'n/m'} on held-out species. "
-            f"On held-out recordings its clusters follow species {'less' if (nmi_ssl or 0) < (nmi_bn or 0) else 'no less'} (NMI {nmi_ssl} vs {nmi_bn}) "
-            f"and recordists {'more' if (rec_ssl or 0) > (rec_bn or 0) else 'no more'} (recordist NMI {rec_ssl} vs {rec_bn}). Canopy therefore chooses the discovery space by measured agreement on the calibration split "
+            f"and clustering ARI {r2(ari_ssl)} versus {r2(ari_bn)} on held-out species. "
+            f"On held-out recordings its clusters follow species {'less' if (nmi_ssl or 0) < (nmi_bn or 0) else 'no less'} (NMI {r2(nmi_ssl)} vs {r2(nmi_bn)}) "
+            f"and recordists {'more' if (rec_ssl or 0) > (rec_bn or 0) else 'no more'} (recordist NMI {r2(rec_ssl)} vs {r2(rec_bn)}). Canopy therefore chooses the discovery space by measured agreement on the calibration split "
             f"rather than assuming self-supervision helps." + ada_txt + " " + bio_txt)
 
 
@@ -507,62 +626,10 @@ def run(fast: bool = False) -> dict:
     fc = failure_case(ev, s.common, s.tax)
     val = {r["key"]: r["values"] for r in table}
 
-    kf = val["known_macro_f1"]
-    au = val["unknown_auroc"]
-    conclusion = (
-        f"On recordings from recordists and species it never saw during fitting, {val['committed_accuracy']['canopy']:.0%} of the decisions Canopy commits to are right "
-        f"(closed-set classifier {val['committed_accuracy']['closed']:.0%}, confidence threshold {val['committed_accuracy']['msp']:.0%}), unknown species wrongly named as "
-        f"library species fall from {val['false_known_rate']['closed']:.2f} to {val['false_known_rate']['canopy']:.2f}, and {val['noise_rejection']['canopy']:.0%} of environmental "
-        f"noise stays out of the results. The price is known-species recall: macro F1 is {kf['canopy']:.2f} against {kf['closed']:.2f} for the closed set, because "
-        "recordings of library species from new recordists are sometimes flagged unfamiliar or left undecided rather than named. "
-        f"Novelty against an explicit reference library separates unknown species with AUROC {au['canopy']:.2f} "
-        f"({'above' if au['canopy'] > au['msp'] else 'not above'} the confidence-threshold baseline at {au['msp']:.2f}). "
-        "The research conclusion is that open-set field triage is better served by measuring distance to verifiable references and abstaining in a "
-        "calibrated grey zone than by thresholding a classifier's confidence — and that its main remaining error is close relatives of library "
-        "species, which only new reference recordings can fix.")
+    anatomy = error_anatomy(ev, s.tax)
+    conclusion = conclusion_text(val, anatomy)
 
-    crit = [
-        {"criterion": "1 · Known-species identification accuracy",
-         "evidence": f"Test macro F1 {kf['canopy']:.2f} (abstentions counted as misses), precision of 'known' calls {val['known_precision']['canopy']:.2f}; recordist-disjoint test recordings.",
-         "status": "measured"},
-        {"criterion": "2 · Unknown / novel species detection",
-         "evidence": f"AUROC {au['canopy']:.2f} vs {au['msp']:.2f} (confidence threshold); unknown F1 {val['unknown_f1']['canopy']:.2f}; species-disjoint held-out and rare species.",
-         "status": "measured"},
-        {"criterion": "3 · Multimodal data integration",
-         "evidence": (f"Audio + iNaturalist photo of the same observation fused by log-linear pooling: " +
-                      ", ".join(f"{r['condition']} {r['accuracy']}" for r in fus["rows"]) + f" (n={fus['rows'][0]['n']}). "
-                      f"Geomodel plausibility and camera-trap triage reported separately." if fus.get("status") == "measured"
-                      else f"Fusion not measured: {fus.get('reason')}"),
-         "status": "measured" if fus.get("status") == "measured" else "partial"},
-        {"criterion": "4 · Noise resilience and uncertainty handling",
-         "evidence": ((" · ".join(f"{r['condition']}: F1 {r['known_macro_f1']}, abstain {r['abstain']}" for r in rob["rows"]) + ". ")
-                      if rob.get("status") == "measured" else "Noise mixing not run in this evaluation. ")
-                     + f"Noise rejection {val['noise_rejection']['canopy']:.2f}; ECE of shown confidence {val['ece']['canopy']:.3f}.",
-         "status": "measured" if rob.get("status") == "measured" else "partial"},
-        {"criterion": "5 · Clustering quality for unknown patterns",
-         "evidence": "; ".join(f"{r['space']}: ARI {r['ari']}, stability {r['stability_ari']}" for r in clus.get("rows", [])[:4]),
-         "status": "measured" if clus.get("status") == "measured" else "partial"},
-        {"criterion": "6 · Explainability and ecological interpretability",
-         "evidence": "Every decision lists measured evidence for and against, the nearest playable reference recordings, geomodel plausibility, quality flags and the priority's additive contributions; reviewers can challenge a cluster and see the recomputed result.",
-         "status": "implemented"},
-        {"criterion": "7 · Overall functionality and innovation",
-         "evidence": "Import with audit → processing → frozen four-outcome decision → ranked queue → inspector with listening cursor → discovery atlas with reversible challenges → this validation, all on real public data.",
-         "status": "implemented"},
-    ]
-    reqs = [
-        {"id": "A", "requirement": "Preprocessing & integration", "implementation": "Signature/size/decode audit, SHA-256 and perceptual-hash duplicates, IST time normalisation, taxonomy roll-up, coarse locations, one manifest for audio, photos and camera traps.",
-         "evidence": "data/manifests/sample_manifest.csv · /api/audit"},
-        {"id": "B", "requirement": "Acoustic & visual recognition", "implementation": "BirdNET+ V3.0 windows → events split on caller change; SNR/flatness/clipping per event; BioCLIP 2 on photos; MegaDetector v6 + BioCLIP 2 on camera traps with blur/empty triage.",
-         "evidence": "Table above · camera-trap results"},
-        {"id": "C", "requirement": "Multimodal fusion", "implementation": "Audio + same-observation photo pooled; disagreement flagged as a conflict; geomodel used as plausibility evidence only; missing modalities degrade to the remaining evidence.",
-         "evidence": "Missing-modality table"},
-        {"id": "D", "requirement": "Self-supervised learning & discovery", "implementation": "Audio-MAE (self-supervised) features; HDBSCAN on unfamiliar events in the space chosen on calibration; background-window control; recordist and repeat diagnostics.",
-         "evidence": "Clustering table · negative result"},
-        {"id": "E", "requirement": "Open-set recognition", "implementation": "Known / unfamiliar / noise / ambiguous with a grey zone; held-out species never in library, head scores for them masked.",
-         "evidence": "Unknown AUROC, false-known rate, coverage"},
-        {"id": "F", "requirement": "Ecological intelligence & explainability", "implementation": "Geomodel plausibility and expected species outside the library; transparent priority; challenge-and-recompute; exports with 0.25° locations.",
-         "evidence": "Inspector · Atlas · ranking precision"},
-    ]
+    crit, reqs = criteria_and_reqs(val, fus, rob, clus)
     counts = split["summary"]["media_by_role_truth"]
     prov = [
         {"dataset": "iNaturalist research-grade sound observations (Kerala, Karnataka, Tamil Nadu, Goa)", "licence": "CC0 / CC BY / CC BY-NC / CC BY-SA / CC BY-NC-SA, per file", "url": "https://www.inaturalist.org",
@@ -572,12 +639,7 @@ def run(fast: bool = False) -> dict:
          "counts": f"{int((s.media.dataset == 'lila_swg_camera_traps').sum())} images"},
     ]
     bm = s.build
-    abl = [{"name": f"Recogniser on {k}", "value": v, "note": "calibration macro F1"} for k, v in bm.get("recogniser_cal_macro_f1", {}).items()]
-    abl += [{"name": f"Novelty score: {k}", "value": v, "note": "calibration AUROC, known vs held-out"} for k, v in bm.get("novelty_cal_auroc", {}).items()]
-    for k, v in bm.get("discovery", {}).get("cal_scores", {}).items():
-        abl.append({"name": f"Discovery space: {k}", "value": v["ari"], "note": f"calibration ARI vs held-out labels (NMI {v['nmi']:.2f})"})
-    abl.append({"name": "Grey-zone width (novelty percentile)", "value": round(s.thresholds["t_novelty_percentile"] - s.thresholds["t_known_below_novelty"], 3),
-                "note": "fitted on calibration; 0 means no grey zone was worth its coverage cost"})
+    abl = ablations(bm, s.thresholds)
 
     out = {
         "status": "measured", "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -593,7 +655,7 @@ def run(fast: bool = False) -> dict:
                             "Seed 20261219; split frozen in data/manifests/split.json."]},
         "confusion_test": rec["confusion"],
         "noise_resilience": rob, "missing_modality": fus, "camera_traps": cams, "clustering": clus, "ranking": rank,
-        "latency": latency(bm), "failure_case": fc, "negative_result": neg, "conclusion": conclusion,
+        "latency": latency(bm), "failure_case": fc, "negative_result": neg, "conclusion": conclusion, "error_anatomy": anatomy,
         "criteria": crit, "requirements": reqs, "provenance": prov, "ablations": abl,
         "evaluate_seconds": round(time.time() - t_start, 1),
     }
@@ -611,6 +673,12 @@ def refresh_text() -> None:
     v = json.loads(path.read_text())
     ev = s.ev[s.ev.role != "import"].copy()
     v["negative_result"] = negative_result(s.build, v["clustering"], s.Xbn, s.Xssl, ev)
+    v["failure_case"] = failure_case(ev, s.common, s.tax)
+    v["error_anatomy"] = error_anatomy(ev, s.tax)
+    v["ablations"] = ablations(s.build, s.thresholds)
+    val = {r["key"]: r["values"] for r in v["table"]}
+    v["conclusion"] = conclusion_text(val, v["error_anatomy"])
+    v["criteria"], v["requirements"] = criteria_and_reqs(val, v["missing_modality"], v["noise_resilience"], v["clustering"])
     path.write_text(json.dumps(v, indent=1, default=str))
     print(v["negative_result"])
 

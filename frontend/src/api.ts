@@ -51,7 +51,7 @@ export interface EventSummary {
   review?: string | null
   position?: number
   pattern_more?: number
-  nearest?: { species: string; common_name: string; similarity: number } | null
+  nearest?: { species: string; common_name: string; similarity: number; scope?: 'pattern' | 'event' } | null
 }
 
 export interface SpectrogramMeta {
@@ -190,6 +190,7 @@ export interface ClusterCard {
   medoid_event: string
   medoid_media: string
   nearest_library_species: { species: string; common_name: string; n: number }[]
+  closest: { species: string; common_name: string; similarity: number } | null
   source_labels: { species: string; common_name: string; n: number }[]
   mean_priority: number
   top_priority?: number
@@ -247,7 +248,7 @@ async function j<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   study: () => j<Study>('/api/study'),
-  queue: (outcome = '', limit = 120, source = '') => j<{ items: EventSummary[]; total: number }>(`/api/queue?limit=${limit}&outcome=${outcome}&source=${source}`),
+  queue: (outcome = '', limit = 120, source = '') => j<{ items: EventSummary[]; total: number; counts?: Record<string, number> }>(`/api/queue?limit=${limit}&outcome=${outcome}&source=${source}`),
   observation: (id: string) => j<Observation>(`/api/observation/${encodeURIComponent(id)}`),
   atlas: () => j<{ points: AtlasPoint[]; clusters: ClusterCard[]; space: string; note: string }>('/api/atlas'),
   cluster: (id: number) => j<ClusterDetail>(`/api/cluster/${id}`),

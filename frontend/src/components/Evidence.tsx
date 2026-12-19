@@ -80,8 +80,8 @@ export function Evidence({ obs, e, onReviewed }: { obs: Observation; e: EventDet
       <div className="metric-row" role="list">
         <div className="metric" role="listitem">
           <div className="v">{fmt(e.p_correct)}</div>
-          <div className="l">P(label correct)</div>
-          <div className="k">calibrated probability</div>
+          <div className="l">{e.outcome === 'known' ? 'P(label correct)' : 'P(best library label)'}</div>
+          <div className="k">{e.outcome === 'known' ? 'calibrated probability' : `calibrated · ${e.common_name || e.species_pred}`}</div>
         </div>
         <div className="metric" role="listitem">
           <div className="v">{fmt(e.sim_top)}</div>

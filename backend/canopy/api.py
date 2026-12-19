@@ -112,6 +112,29 @@ def provenance():
 
 
 # ---------------------------------------------------------------------------------------- queue
+def _group(ev: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
+    """One item per recording (its highest-priority event), then one per unfamiliar pattern."""
+    ev = ev.drop_duplicates("media_id")
+    key = np.where((ev.outcome == "unfamiliar") & (ev.cluster != -1), "c" + ev.cluster.astype(str), "m" + ev.media_id)
+    ev = ev.assign(qgroup=key)
+    sizes = ev.qgroup.value_counts()
+    ev = ev.drop_duplicates("qgroup")
+    return ev, {e: int(sizes[g]) - 1 for e, g in zip(ev.event_id, ev.qgroup) if sizes[g] > 1}
+
+
+def pattern_closest(s: Store, members) -> dict | None:
+    """The closest any member of a pattern comes to a library recording (k-NN, BirdNET space).
+    One definition, used by the queue, the field desk and the atlas."""
+    best = None
+    for nr in s.ev.loc[list(members)].nearest_refs:
+        if nr and (best is None or float(nr[0][1]) > best[1]):
+            best = (int(nr[0][0]), float(nr[0][1]))
+    if best is None:
+        return None
+    sp = s.ev.at[best[0], "truth_label"]
+    return {"species": sp, "common_name": s.common.get(sp, ""), "similarity": round(best[1], 3)}
+
+
 @app.get("/api/queue")
 def queue(outcome: str = "", limit: int = 200, site: str = "", recordist: str = "", status: str = "", source: str = "",
           group: int = 1):
@@ -131,25 +154,37 @@ def queue(outcome: str = "", limit: int = 200, site: str = "", recordist: str = 
         ev = ev[ev.event_id.map(lambda e: rv.get(e, "unreviewed")).isin(status.split(","))]
     hidden: dict[str, int] = {}
     if group:
-        ev = ev.drop_duplicates("media_id")
-        key = np.where((ev.outcome == "unfamiliar") & (ev.cluster != -1), "c" + ev.cluster.astype(str), "m" + ev.media_id)
-        ev = ev.assign(qgroup=key)
-        sizes = ev.qgroup.value_counts()
-        ev = ev.drop_duplicates("qgroup")
-        hidden = {e: int(sizes[g]) - 1 for e, g in zip(ev.event_id, ev.qgroup) if sizes[g] > 1}
+        ev, hidden = _group(ev)
+    # filter counts in the same unit as the list (grouped items), ignoring the outcome filter
+    base = s.ev[s.ev.role.isin(REVIEW_ROLES)]
+    if source == "import":
+        base = base[base.role == "import"]
+    if site:
+        base = base[base.site_id == site]
+    base = base.sort_values("priority", ascending=False)
+    if status:
+        base = base[base.event_id.map(lambda e: rv.get(e, "unreviewed")).isin(status.split(","))]
+    counts = {o: int(len(_group(base[base.outcome == o])[0] if group else base[base.outcome == o]))
+              for o in ("unfamiliar", "ambiguous", "known", "noise")}
+    counts["all"] = int(len(_group(base)[0] if group else base))
     items = []
     for pos, (_, r) in enumerate(ev.head(limit).iterrows()):
         d = s.event_summary(r)
         d["review"] = rv.get(r.event_id)
         d["position"] = pos + 1
         d["pattern_more"] = hidden.get(r.event_id, 0)
-        if r.nearest_refs:
+        if group and r.outcome == "unfamiliar" and r.cluster != -1 and int(r.cluster) in s.clusters:
+            d["nearest"] = pattern_closest(s, s.clusters[int(r.cluster)]["members"])
+            if d["nearest"]:
+                d["nearest"]["scope"] = "pattern"
+        elif r.nearest_refs:
             sp = s.ev.at[int(r.nearest_refs[0][0]), "truth_label"]
-            d["nearest"] = {"species": sp, "common_name": s.common.get(sp, ""), "similarity": round(float(r.nearest_refs[0][1]), 3)}
+            d["nearest"] = {"species": sp, "common_name": s.common.get(sp, ""), "similarity": round(float(r.nearest_refs[0][1]), 3),
+                            "scope": "event"}
         else:
             d["nearest"] = None
         items.append(d)
-    return clean({"items": items, "total": int(len(ev)), "grouped": bool(group)})
+    return clean({"items": items, "total": int(len(ev)), "grouped": bool(group), "counts": counts})
 
 
 # ---------------------------------------------------------------------------------------- observation
@@ -270,6 +305,7 @@ def cluster_card(s: Store, cid: int) -> dict:
             "cohesion": c["cohesion"], "background_cohesion": c["background_cohesion"],
             "medoid_event": s.ev.loc[c["medoid"]].event_id, "medoid_media": s.ev.loc[c["medoid"]].media_id,
             "nearest_library_species": [{"species": k, "common_name": s.common.get(k, ""), "n": int(v)} for k, v in preds.head(3).items()],
+            "closest": pattern_closest(s, c["members"]),
             "source_labels": [{"species": k, "common_name": s.common.get(k, ""), "n": int(v)} for k, v in truth.head(4).items()],
             "mean_priority": round(float(mem.priority.mean()), 4),
             "top_priority": round(float(mem.priority.max()), 4),
