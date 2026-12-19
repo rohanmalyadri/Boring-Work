@@ -1,0 +1,74 @@
+# Builds the Canopy desktop app natively on Windows, macOS and Linux.
+# Runs only when started by hand or when a v* tag is pushed. A tag creates a DRAFT release:
+# nothing is published until someone reviews the draft and publishes it.
+name: Desktop builds
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: --linux AppImage deb --x64
+          - os: windows-latest
+            target: --win nsis --x64
+          - os: macos-15          # Apple silicon
+            target: --mac dmg --arm64
+          - os: macos-15-intel    # Intel (GitHub's last Intel macOS image)
+            target: --mac dmg --x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Server runtime
+        run: pip install -r backend/requirements-server.txt pyinstaller
+      - name: Interface
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Bundle the local server
+        run: python packaging/build_server.py
+      - name: Smoke-test the bundled server
+        shell: bash
+        run: |
+          exe=desktop/server/canopy-server; [ -f "$exe.exe" ] && exe="$exe.exe"
+          mkdir -p empty_home
+          CANOPY_HOME="$PWD/empty_home" "$exe" --port 8765 & pid=$!
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8765/api/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8765/api/health | grep '"study":false'
+          kill $pid || true
+      - name: Desktop app
+        working-directory: desktop
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }   # unsigned builds; see README, Desktop app
+        run: npm ci && npx electron-builder ${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canopy-${{ matrix.os }}
+          path: |
+            desktop/out/*.exe
+            desktop/out/*.dmg
+            desktop/out/*.AppImage
+            desktop/out/*.deb
+          if-no-files-found: error
+
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts, merge-multiple: true }
+      - name: Create a draft release (not published)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "${{ github.ref_name }}" artifacts/* --repo "${{ github.repository }}" --draft --title "Canopy ${{ github.ref_name }}" --notes "Desktop builds. The study pack (canopy-study-pack.zip) is attached separately."

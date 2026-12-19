@@ -17,7 +17,7 @@
   "build": {
     "appId": "app.canopy.desktop",
     "productName": "Canopy",
-    "artifactName": "Canopy-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Canopy-${os}-${arch}.${ext}",
     "directories": {
       "output": "out"
     },
@@ -35,7 +35,13 @@
     ],
     "mac": {
       "target": [
-        "dmg"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ],
       "category": "public.app-category.education"
     },
@@ -53,7 +59,9 @@
         "AppImage",
         "deb"
       ],
-      "category": "Science"
+      "category": "Science",
+      "executableName": "canopy",
+      "maintainer": "Canopy team <noreply@canopy.invalid>"
     },
     "publish": null
   },

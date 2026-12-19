@@ -1,6 +1,6 @@
 # Canopy — status
 
-_Last updated: 22:18, 19 Dec 2026 IST. Branch `claude/intelligent-einstein-1qerc0`._
+_Last updated: 22:37, 19 Dec 2026 IST. Branch `claude/intelligent-einstein-1qerc0`._
 
 ## Where it stands
 
@@ -38,12 +38,18 @@ Headline, frozen test split (from `docs/RESULTS.md`):
 | Camera-trap screen | 232 frames with boxes, decision reasoning, annotation for evaluation only, held-out reliability; renders at 3 sizes, browser checks for frame selection and filters |
 | Trends screen (biodiversity trends, ecological correlations) | Effort-normalised diel/monthly shares, species heatmap, co-occurrence, site cells, 5 Spearman correlations with bootstrap CIs; exact rarefaction and seeded bootstrap give identical numbers on every run (checked twice in one process); `docs/ecology.json` |
 | Scientific brief via Adaption Labs | Real run on P130 with `gemma-4-31b-it`: 27/27 numbers grounded, 1.7 s. Mocked provider test: an invented "92%" was caught and corrected in one round. Payload checked to carry no recordist names or coordinates; key file is owner-only |
+| Desktop app (Linux verified) | AppImage (219 MB) and .deb (173 MB) built here; the packaged app opens the field desk in 6–7 s; fresh install shows setup, installs the 1.25 GB study pack from file, and plays Opus audio; bundled server answers every endpoint and runs challenges without torch |
+| Download site `site/index.html` | Renders at 1440 and 390 with no overflow or errors; detects the OS; links point at `releases/latest/download/` with stable file names |
 | Test suite | `./run.sh test` → 18 passed |
 
 ## Not done or limited
 
-* **Desktop app and download website: in progress.** Next after this checkpoint. Nothing will be published or
-  released without Rohan's go-ahead.
+* **Windows and macOS builds not run yet.** The workflow is written. It needs one manual run (Actions → Desktop
+  builds → Run workflow), which I won't start without Rohan's go-ahead.
+* **Nothing published.** No release exists, the study pack is not uploaded, and the site is not deployed, so the
+  download links do not resolve yet.
+* **Viewer install only.** Scoring new recordings in the desktop app needs the analysis models and torch, which
+  are not bundled.
 
 * **Organiser dataset not used.** I have not seen it. Canopy was built and measured on public stand-in data
   from the same region. The importer accepts audio files today, but a manifest adapter for the organiser's
@@ -61,8 +67,9 @@ Headline, frozen test split (from `docs/RESULTS.md`):
    re-run the frozen evaluation on it, keeping its results separate from the public stand-in results.
 2. **Adaption Labs credits.** A key is configured for this cloud session. Usage so far is in the record below.
    I can't see the credit balance from here.
-3. **Publishing.** Submission is a website plus desktop downloads. Before I publish a release or deploy the site,
-   I need a yes, plus where it should live.
+3. **Publishing.** Say yes and I will: (a) run the desktop build workflow, (b) create a v0.1.0 release with the
+   installers and `canopy-study-pack.zip` (1.25 GB, built here), and (c) put `site/` on GitHub Pages. The
+   repository is public, so those links would work for anyone. Nothing goes out until you say so.
 4. **Bonus task.** Due to be checked at midnight IST.
 
 ## AI usage record (honest, no credentials)

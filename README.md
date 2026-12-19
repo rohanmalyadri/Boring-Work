@@ -176,6 +176,34 @@ then `python -m canopy.report` to regenerate `docs/RESULTS.md`.
 no GPU. Audio processing takes about 1.5 s per recording (median), and model weights are
 about 3 GB on first download. Nothing is uploaded anywhere: imports stay in `data/work/imports/`.
 
+## Desktop app and download site
+
+Canopy ships as a desktop app for Windows, macOS and Linux, plus a one-page download site (`site/`).
+
+* **App** (`desktop/`): an Electron window over a bundled local server (`packaging/build_server.py`,
+  PyInstaller, 250 MB, no torch). The server listens on 127.0.0.1 only, picks a free port, and keeps the
+  study, reviews and settings in the user's app-data folder.
+* **Study pack** (`python -m canopy.pack build`): the analysed study in one 1.25 GB zip. Audio is re-encoded
+  to Opus (first 30.5 s, the analysed part), images are resized, user reviews are stripped, and files carry
+  checksums. On first run the app offers **Choose study pack…** or a download address. The installer refuses
+  paths outside the data folder and verifies the checksums.
+* **Viewer install.** Browsing, listening, challenges, reviews, trends, camera traps and briefs all work.
+  Scoring *new* recordings needs the analysis models (2.4 GB) and torch, which the app does not bundle. An
+  import still audits the files and says plainly that they were not scored. Use the developer setup above
+  for that.
+* **Builds** (`.github/workflows/desktop.yml`): native builds on Windows, macOS (Apple silicon and Intel)
+  and Linux, run by hand or on a `v*` tag. Each build smoke-tests the bundled server. A tag creates a
+  **draft** release only. Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper ask once.
+* **Verified here (Linux):** the AppImage and .deb build; the packaged app starts its server and opens the
+  field desk in 6–7 s; a fresh data folder shows the setup screen; installing the pack through it loads the
+  full study with playable Opus audio. Windows and macOS builds have not been run yet.
+
+```bash
+cd frontend && npm ci && npm run build && cd ..
+.venv/bin/python packaging/build_server.py          # -> desktop/server/
+cd desktop && npm ci && npx electron-builder --linux AppImage deb --x64 --publish never
+```
+
 ## Models
 
 | Model | Role | Source · licence |

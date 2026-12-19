@@ -492,3 +492,4 @@ mark.ungrounded { background: transparent; color: inherit; text-decoration: unde
 .setup-progress .track i { display: block; height: 100%; background: var(--fern); border-radius: 4px; transition: width 300ms var(--ease); }
 .setup-progress .track i.indet { width: 30% !important; animation: indet 1.2s var(--ease) infinite; }
 @keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.setup-opt > .btn { justify-self: start; }
