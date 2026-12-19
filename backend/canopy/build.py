@@ -45,6 +45,7 @@ def l2n(x: np.ndarray) -> np.ndarray:
 def load_events(manifest: pd.DataFrame, split: dict, labels_sci: list[str], exclude_idx: set[int]):
     """One row per detected event across all processed recordings."""
     rows, E_bn, E_ssl, recs = [], [], [], {}
+    WINDOWS.clear()
     media = manifest.drop_duplicates("media_id").set_index("media_id")
     for p in sorted((WORK / "audio").glob("*.json")):
         mid = p.stem
@@ -59,6 +60,8 @@ def load_events(manifest: pd.DataFrame, split: dict, labels_sci: list[str], excl
         rows += r
         E_bn += eb
         E_ssl += es
+        for e in rec["events"]:
+            WINDOWS.append((wbn[e["windows"]].astype(np.float16), wssl[e["windows"]].astype(np.float16)))
         recs[mid]["_bg_bn"] = wbn[bg_i]
         recs[mid]["_bg_ssl"] = wssl[bg_i]
     ev = pd.DataFrame(rows)
@@ -67,6 +70,7 @@ def load_events(manifest: pd.DataFrame, split: dict, labels_sci: list[str], excl
 
 NONBIO: set[int] = set()
 BIO_ABLATION: dict = {}
+WINDOWS: list = []  # per event: (BirdNET windows, Audio-MAE windows), for self-supervised adaptation
 
 
 def primary_events(ev: pd.DataFrame) -> pd.Series:
@@ -396,12 +400,24 @@ def cluster_agreement(lab: np.ndarray, truth: np.ndarray) -> dict:
 
 
 SPACES: dict[str, np.ndarray] = {}
+ADAPTED: dict = {}
 DISCOVERY_INFO: dict = {}
 
 
 def discover(ev, Xssl, Xbn, cand, recs, review):
     SPACES.clear()
     SPACES.update({"ssl_audiomae": Xssl, "birdnet_embedding": Xbn})
+    if len(WINDOWS) == len(ev):
+        from .ssl_adapt import train
+
+        ad, info = train(WINDOWS, ev.role.isin(["library", "cal"]).values)
+        ad.save()
+        SPACES["ssl_adapted"] = ad.embed_events(WINDOWS)
+        for mid, r in recs.items():
+            r["_bg_ada"] = ad.embed_events([(r["_bg_bn"][None], r["_bg_ssl"][None])])[0]
+        DISCOVERY_INFO["ssl_adaptation"] = info
+        ADAPTED.clear()
+        ADAPTED["X"] = SPACES["ssl_adapted"]
     # choose the discovery space on the CALIBRATION split: agreement with held-out source labels
     cal_c = np.where(cand & (ev.role == "cal").values & (ev.truth == "unknown_bio").values)[0]
     scores = {}
@@ -440,6 +456,8 @@ def cluster_stats(ev, members, cid, Xssl, Xbn, recs) -> dict:
     cohesion = float((S.sum() - n) / max(n * (n - 1), 1))
     # background control: do the quiet windows of the same recordings look alike too?
     bg_key = "_bg_bn" if Xssl.shape[1] == 1280 else "_bg_ssl"
+    if Xssl.shape[1] not in (1280, 768):  # adapted space: embed the background windows with the same head
+        bg_key = "_bg_ada"
     B = np.stack([recs[m][bg_key] for m in sub.media_id])
     B = l2n((B - B.mean(0)) / (B.std(0) + 1e-6))
     Sb = B @ B.T
@@ -535,7 +553,8 @@ def persist(ev, recs, manifest, tax, clusters, layout, Xbn, Xssl, nn_bn, sim_bn,
     con.commit()
     con.close()
     np.savez_compressed(WORK / "study_arrays.npz", Xbn=Xbn.astype(np.float16), Xssl=Xssl.astype(np.float16),
-                        discovery_space=np.array(DISCOVERY_INFO.get("space_choice", "ssl_audiomae")))
+                        discovery_space=np.array(DISCOVERY_INFO.get("space_choice", "ssl_audiomae")),
+                        Xada=ADAPTED.get("X", np.zeros((len(ev), 1))).astype(np.float16))
     # recording-level JSON is already on disk; strip numpy helpers
     print(json.dumps({"events": len(ev), "clusters": len(clusters), "thresholds": thresholds,
                       "meta": {k: v for k, v in meta.items() if k != "classes"}}, indent=1, default=str))

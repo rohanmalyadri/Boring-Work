@@ -85,8 +85,13 @@ export function FieldDesk({ study, mode, obsId, eventId, onImport }: { study: St
   }
 
   useEffect(() => {
-    const el = listRef.current?.querySelector('[aria-selected="true"]')
-    el?.scrollIntoView({ block: 'nearest' })
+    // keep the selected item visible inside the queue's own scroller; never scroll the page
+    const list = listRef.current
+    const el = list?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!list || !el || list.scrollHeight <= list.clientHeight) return
+    const top = el.offsetTop - list.offsetTop
+    if (top < list.scrollTop) list.scrollTop = top
+    else if (top + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + el.offsetHeight - list.clientHeight
   }, [selected?.event_id])
 
   if (err && !items) return <div className="page"><p role="alert">Could not load the study: {err}</p></div>

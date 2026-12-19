@@ -146,7 +146,7 @@ def recognition(ev: pd.DataFrame, classes: list[str]) -> tuple[list, list, dict]
 
 
 # ----------------------------------------------------------------------------- clustering
-def clustering(ev: pd.DataFrame, Xbn: np.ndarray, Xssl: np.ndarray, space: str) -> dict:
+def clustering(ev: pd.DataFrame, Xbn: np.ndarray, Xssl: np.ndarray, space: str, Xada: np.ndarray | None = None) -> dict:
     from .build import hdbscan_labels
 
     cand = ev[ev.role.isin(["cal", "test"]) & (ev.outcome == "unfamiliar")]
@@ -155,7 +155,11 @@ def clustering(ev: pd.DataFrame, Xbn: np.ndarray, Xssl: np.ndarray, space: str) 
         return {"status": "not_measured", "reason": "fewer than 10 unfamiliar candidates"}
     rows = []
     spaces = {"BirdNET embedding": Xbn, "Audio-MAE (self-supervised)": Xssl}
-    chosen_name = "BirdNET embedding" if space == "birdnet_embedding" else "Audio-MAE (self-supervised)"
+    if Xada is not None:
+        spaces["Self-supervised adapted (contrastive)"] = Xada
+    key_of = {"birdnet_embedding": "BirdNET embedding", "ssl_audiomae": "Audio-MAE (self-supervised)",
+              "ssl_adapted": "Self-supervised adapted (contrastive)"}
+    chosen_name = key_of.get(space, "Audio-MAE (self-supervised)")
     for name, X in spaces.items():
         lab_all = hdbscan_labels(X, idx)
         lab_of = dict(zip(idx, lab_all))
@@ -185,7 +189,7 @@ def clustering(ev: pd.DataFrame, Xbn: np.ndarray, Xssl: np.ndarray, space: str) 
             })
     # random control: same cluster-size distribution, shuffled assignment
     ev_t = cand[(cand.role == "test") & (cand.truth == "unknown_bio")]
-    X = Xbn if space == "birdnet_embedding" else Xssl
+    X = spaces[chosen_name]
     lab_of = dict(zip(idx, hdbscan_labels(X, idx)))
     lab = np.array([lab_of[r] for r in ev_t.row.values])
     m = lab != -1
@@ -462,13 +466,25 @@ def negative_result(build_meta: dict, clus: dict, Xbn, Xssl, ev) -> str:
                    f"(calibration AUROC {ba['with_ssl']:.3f} with, {ba['without_ssl']:.3f} without).")
     else:
         bio_txt = ""
+    cs = build_meta.get("discovery", {}).get("cal_scores", {})
+    ada_test = next((v for k, v in ari.items() if k.startswith("Self-supervised adapted") and k.endswith("recordings")), None)
+    if "ssl_adapted" in cs:
+        a, m_, b = cs["ssl_adapted"]["ari"], cs.get("ssl_audiomae", {}).get("ari"), cs.get("birdnet_embedding", {}).get("ari")
+        chosen = build_meta.get("discovery", {}).get("space_choice")
+        ada_txt = (f" Adapting to this soundscape without labels helped only partly: a contrastive head trained on the study's own unlabelled windows "
+                   f"(library and calibration recordings) raised calibration ARI from {m_:.2f} (raw Audio-MAE) to {a:.2f}, "
+                   f"{'but stayed below' if (b or 0) > a else 'and overtook'} the BirdNET embedding ({b:.2f}), so it was "
+                   f"{'not ' if chosen != 'ssl_adapted' else ''}selected"
+                   + (f"; on held-out test recordings its ARI was {ada_test}." if ada_test is not None else "."))
+    else:
+        ada_txt = ""
     return (f"A frozen general-purpose self-supervised audio encoder did not transfer to fine-grained species. Audio-MAE (pre-trained without labels "
             f"on AudioSet) reached 1-NN species accuracy {a_ssl:.2f} versus {a_bn:.2f} for the BirdNET embedding (calibration recordings against the library), "
             f"unknown-species AUROC {au.get('knn_ssl', float('nan')):.2f} versus {au.get('knn_birdnet', float('nan')):.2f}, "
             f"and clustering ARI {ari_ssl if ari_ssl is not None else 'n/m'} versus {ari_bn if ari_bn is not None else 'n/m'} on held-out species. "
             f"On held-out recordings its clusters follow species {'less' if (nmi_ssl or 0) < (nmi_bn or 0) else 'no less'} (NMI {nmi_ssl} vs {nmi_bn}) "
             f"and recordists {'more' if (rec_ssl or 0) > (rec_bn or 0) else 'no more'} (recordist NMI {rec_ssl} vs {rec_bn}). Canopy therefore chooses the discovery space by measured agreement on the calibration split "
-            f"rather than assuming self-supervision helps. " + bio_txt)
+            f"rather than assuming self-supervision helps." + ada_txt + " " + bio_txt)
 
 
 # ----------------------------------------------------------------------------- run
@@ -482,7 +498,7 @@ def run(fast: bool = False) -> dict:
     pr = np.load(WORK / "study_probs.npz", allow_pickle=False)
     split = json.loads((ROOT / "data/manifests/split.json").read_text())
     methods, table, rec = recognition(ev, classes)
-    clus = clustering(ev, s.Xbn, s.Xssl, s.discovery_space)
+    clus = clustering(ev, s.Xbn, s.Xssl, s.discovery_space, s.Xada)
     rank = ranking(ev)
     fus = fusion(ev, classes, pr["classes"], pr["P"], s.media)
     cams = camera_traps()
@@ -586,7 +602,22 @@ def run(fast: bool = False) -> dict:
     return out
 
 
+def refresh_text() -> None:
+    """Re-render the negative-result paragraph from the stored measurements (no metric is recomputed)."""
+    from .store import Store
+
+    s = Store()
+    path = WORK / "validation.json"
+    v = json.loads(path.read_text())
+    ev = s.ev[s.ev.role != "import"].copy()
+    v["negative_result"] = negative_result(s.build, v["clustering"], s.Xbn, s.Xssl, ev)
+    path.write_text(json.dumps(v, indent=1, default=str))
+    print(v["negative_result"])
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true")
-    run(ap.parse_args().fast)
+    ap.add_argument("--refresh-text", action="store_true")
+    a = ap.parse_args()
+    refresh_text() if a.refresh_text else run(a.fast)

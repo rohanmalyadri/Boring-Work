@@ -190,3 +190,22 @@ def test_export_coarsens_location():
         if isinstance(v, float):
             assert abs(v * 4 - round(v * 4)) < 1e-6, "exported coordinates must be on the 0.25° grid"
     assert "positional_accuracy" not in txt
+
+
+def test_ssl_adapter_is_deterministic_after_save_and_load(tmp_path):
+    """The self-supervised head trains on unlabelled windows only, and a saved head embeds identically."""
+    from canopy.ssl_adapt import load_adapter, train
+
+    rng = np.random.default_rng(0)
+    windows = [(rng.normal(size=(int(rng.integers(1, 4)), 32)).astype(np.float32),
+                rng.normal(size=(int(rng.integers(1, 4)), 16)).astype(np.float32)) for _ in range(40)]
+    windows = [(a, b[: len(a)] if len(b) >= len(a) else np.vstack([b] * len(a))[: len(a)]) for a, b in windows]
+    mask = np.arange(40) < 30
+    ad, info = train(windows, mask, steps=20, batch=16)
+    assert info["train_events"] == 30
+    Z = ad.embed_events(windows)
+    assert Z.shape == (40, 128)
+    assert np.allclose(np.linalg.norm(Z, axis=1), 1, atol=1e-4)
+    ad.save(tmp_path / "ada.pkl")
+    Z2 = load_adapter(tmp_path / "ada.pkl").embed_events(windows)
+    assert np.allclose(Z, Z2, atol=1e-6)

@@ -364,3 +364,9 @@ details.prov[open] summary { margin-bottom: 8px; }
 .leads { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 15px; }
 .leads li::marker { color: var(--muted); font-family: var(--mono); font-size: 12px; }
 .evidence-lead { margin: 4px 0 0; font-size: 17px; line-height: 1.5; color: var(--text); text-wrap: pretty; }
+
+/* tables never push the page sideways on small screens: they scroll inside their card */
+@media (max-width: 900px) {
+  .vtable { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .qitem .sub .mono { white-space: nowrap; }
+}

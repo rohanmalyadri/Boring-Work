@@ -71,6 +71,7 @@ class Store:
         arr = np.load(WORK / "study_arrays.npz")
         self.Xssl = arr["Xssl"].astype(np.float32)
         self.Xbn = arr["Xbn"].astype(np.float32)
+        self.Xada = arr["Xada"].astype(np.float32) if "Xada" in arr.files and arr["Xada"].shape[1] > 1 else None
         ia = WORK / "import_arrays.npz"
         if imp is not None and len(imp) and ia.exists():
             a2 = np.load(ia)
@@ -78,8 +79,15 @@ class Store:
             if int(a2["rows"].min()) == n and len(a2["rows"]) == int(a2["rows"].max()) - n + 1:
                 self.Xbn = np.vstack([self.Xbn, a2["Xbn"].astype(np.float32)])
                 self.Xssl = np.vstack([self.Xssl, a2["Xssl"].astype(np.float32)])
+                if self.Xada is not None:
+                    add = a2["Xada"].astype(np.float32) if "Xada" in a2.files else None
+                    if add is None or add.shape[1] != self.Xada.shape[1]:
+                        add = np.zeros((len(a2["rows"]), self.Xada.shape[1]), np.float32)
+                    self.Xada = np.vstack([self.Xada, add])
         self.discovery_space = str(arr["discovery_space"]) if "discovery_space" in arr.files else "ssl_audiomae"
-        self.Xdisc = self.Xbn if self.discovery_space == "birdnet_embedding" else self.Xssl
+        self.Xdisc = {"birdnet_embedding": self.Xbn, "ssl_adapted": self.Xada}.get(self.discovery_space) 
+        if self.Xdisc is None:
+            self.Xdisc = self.Xssl
         self.ev["recordist"] = self.ev.media_id.map(self.media.recordist)
         self.ev["site_id"] = self.ev.media_id.map(self.media.site_id)
         self.ev["date"] = self.ev.media_id.map(self.media.date)

@@ -76,11 +76,19 @@ def score_and_store(media_id: str, rel_path: str, filename: str, job: str, tau_m
     old = np.load(ARR) if ARR.exists() else None
     Xbn = res["Xbn"].astype(np.float16)
     Xssl = res["Xssl"].astype(np.float16)
-    if old is not None and len(old["rows"]):
+    # the self-supervised adapted space (if the build trained one), so imports can join re-clustering
+    from .ssl_adapt import load_adapter
+
+    ad = load_adapter()
+    wbn, wssl = npz["emb_bn"].astype(np.float32), npz["emb_ssl"].astype(np.float32)
+    Xada = (ad.embed_events([(wbn[e["windows"]], wssl[e["windows"]]) for e in rec["events"]]) if ad is not None
+            else np.zeros((len(ev), 1))).astype(np.float16)
+    if old is not None and len(old["rows"]) and ("Xada" in old.files) and old["Xada"].shape[1] == Xada.shape[1]:
         np.savez_compressed(ARR, rows=np.concatenate([old["rows"], ev.row.values]),
-                            Xbn=np.vstack([old["Xbn"], Xbn]), Xssl=np.vstack([old["Xssl"], Xssl]))
+                            Xbn=np.vstack([old["Xbn"], Xbn]), Xssl=np.vstack([old["Xssl"], Xssl]),
+                            Xada=np.vstack([old["Xada"], Xada]))
     else:
-        np.savez_compressed(ARR, rows=ev.row.values, Xbn=Xbn, Xssl=Xssl)
+        np.savez_compressed(ARR, rows=ev.row.values, Xbn=Xbn, Xssl=Xssl, Xada=Xada)
     return {"events": int(len(ev)), "outcomes": ev.outcome.value_counts().to_dict(),
             "top": {"event_id": ev.event_id.iloc[int(np.argmax(ev.priority.values))], "outcome": ev.outcome.iloc[int(np.argmax(ev.priority.values))]}}
 

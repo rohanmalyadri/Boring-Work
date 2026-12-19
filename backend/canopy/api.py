@@ -34,6 +34,10 @@ def store() -> Store:
     return STORE
 
 
+SPACE_NAMES = {"birdnet_embedding": "BirdNET embedding", "ssl_audiomae": "Audio-MAE self-supervised embedding",
+               "ssl_adapted": "Self-supervised adapted embedding (contrastive head trained on this study's unlabelled audio)"}
+
+
 def clean(o):
     if isinstance(o, dict):
         return {k: clean(v) for k, v in o.items()}
@@ -247,7 +251,7 @@ def atlas():
                     "cluster": int(r.cluster) if r.cluster != -1 else None, "recordist": _short(r.recordist),
                     "site_id": r.site_id, "date": r.date, "dataset": r.dataset, "priority": r.priority})
     return clean({"points": pts, "clusters": [cluster_card(s, c) for c in sorted(s.clusters)],
-                  "space": ("BirdNET embedding" if s.discovery_space == "birdnet_embedding" else "Audio-MAE self-supervised embedding")
+                  "space": SPACE_NAMES.get(s.discovery_space, s.discovery_space)
                            + " (chosen on the calibration split), UMAP to 2-D for display only",
                   "note": "Distance shows similarity of learned sound representations, not geographic distance."})
 
