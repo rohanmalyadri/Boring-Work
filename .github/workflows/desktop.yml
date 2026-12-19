@@ -1,5 +1,5 @@
 # Builds the Canopy desktop app natively on Windows, macOS and Linux.
-# Runs only when started by hand or when a v* tag is pushed. A tag creates a DRAFT release:
+# Runs when started by hand, on pushes to the working branch (artifacts only), or when a v* tag is pushed. A tag creates a DRAFT release:
 # nothing is published until someone reviews the draft and publishes it.
 name: Desktop builds
 
@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+    branches: ["claude/intelligent-einstein-1qerc0"]   # build check on the working branch: artifacts only, no release
 
 permissions:
   contents: write
