@@ -23,7 +23,9 @@ Discovery & Unknown Species Recognition*.
 |---|---|
 | **Field desk** | A ranked review queue, one item per recording and one per recurring pattern. A cinematic spectrogram with a listening cursor and click-to-select call bounds. |
 | **Inspector** | One observation's evidence: calibrated probability kept separate from similarity, evidence for and against, what would resolve it, the nearest reference to A/B, the linked photo, the priority's additive contributions, review decisions with undo, and exports. |
-| **Discovery atlas** | Unfamiliar calls grouped by sound similarity. Each pattern has representatives you can play, plus recordist, site and repeat diagnostics. **Challenge this finding** lets you exclude a recordist, collapse repeated clips or mute a linked source; the server recomputes and shows a reversible before/after. |
+| **Discovery atlas** | Unfamiliar calls grouped by sound similarity. Each pattern has representatives you can play, plus recordist, site and repeat diagnostics. **Challenge this finding** lets you exclude a recordist, collapse repeated clips or mute a linked source; the server recomputes and shows a reversible before/after. **Scientific brief** (optional) drafts hypotheses with an Adaption Labs model and checks every number and species name against the evidence that was sent. |
+| **Camera traps** | Every camera-trap frame with its MegaDetector boxes and the reasoning behind *named*, *animal, species withheld* or *empty*: BioCLIP's top three against the fitted naming threshold, the dataset's own annotation shown for evaluation only, activity by hour, and the held-out reliability figures. |
+| **Trends** | Biodiversity trends and ecological correlations from the blind-analysed recordings: diel and monthly shares normalised by effort, a species-by-time heatmap, co-occurrence (PMI), site cells, and Spearman correlations with bootstrap CIs. Every chart has a table view. |
 | **Validation** | Baselines against Canopy on the same test recordings: robustness, fusion, camera traps, clustering, ranking, latency, a genuine failure, a negative result and the research conclusion. |
 
 Every event receives one of four outcomes, never a forced label:
@@ -90,6 +92,42 @@ import audit ─▶ decode ─▶ 3 s windows ─▶ BirdNET+ V3.0 (scores + 128
 * **Reviews stay out of training.** Reviewer decisions are stored with undo and never become training labels.
 * **Coarse locations.** Exports and the interface use 0.25° cells, and iNaturalist's own obscuring of sensitive taxa is respected.
 
+## Trends and ecological correlations
+
+Measured on the 1,692 recordings Canopy analysed blind (calibration and test splits), over
+168 site cells of 0.25°; correlations use the cells with at least 5 recordings
+(`docs/ecology.json`, written by `python -m canopy.ecology`). Spearman ρ, 95% bootstrap CI:
+
+| Relationship | ρ [95% CI] | Reading |
+|---|---|---|
+| Recording effort vs Species detected | 0.84 [0.75, 0.91] | Positive association; the 95% CI excludes zero. |
+| Recording effort vs Species per 5 recordings (rarefied) | 0.19 [-0.04, 0.41] | No clear association; the 95% CI includes zero. |
+| Latitude (0.25° cell) vs Species per 5 recordings | -0.05 [-0.24, 0.16] | No clear association; the 95% CI includes zero. |
+| Geomodel score of the top expected species missing from the library vs Share of recordings with unfamiliar calls | -0.20 [-0.41, 0.03] | No clear association; the 95% CI includes zero. |
+| Share of noise-only recordings vs Share of recordings with unfamiliar calls | -0.12 [-0.28, 0.05] | No clear association; the 95% CI includes zero. |
+
+The first two rows are the point: raw species counts track recording effort closely (ρ 0.84), and the
+association largely disappears once richness is rarefied to 5 recordings per cell (exact sample-based
+rarefaction, Gotelli & Colwell 2001). No ecological correlation survives that correction in this stand-in data,
+and the Trends screen says so rather than drawing a trend line through effort.
+
+## Scientific brief (Adaption Labs)
+
+On a pattern in the atlas, **Draft brief** sends a hosted Adaption Labs model (`gemma-4-31b-it` by default,
+OpenAI-compatible API) the derived evidence Canopy already measured: counts, similarities, frequency band,
+months, hours, library and geomodel species names, quality flags and system-level test metrics. It never sends
+audio, images, coordinates, site, media or recordist identifiers, and **See exactly what is sent** shows the
+payload before anything leaves the machine. The model explains; it never decides an outcome.
+
+Every number and species name in the reply is checked against that payload. If anything fails, the model
+gets one correction round naming the unsupported items; whatever still fails is marked in the brief and the
+verdict says so. First real run (pattern P130): 27 of 27 numbers grounded on the first attempt, 1.7 s,
+1,631 tokens. The prompt forbids outside knowledge, which keeps it honest but also shallow: it did not say
+that the dominant observer label, *Indopurana cheeveeda*, is a cicada.
+
+The key is read from `ADAPTION_API_KEY` or entered in the app, where it is stored on this computer only
+(owner-readable file) and can only be changed from localhost.
+
 ## Requirements A–F
 
 | | Requirement | Where it lives | Evidence |
@@ -99,7 +137,7 @@ import audit ─▶ decode ─▶ 3 s windows ─▶ BirdNET+ V3.0 (scores + 128
 | **C** | Multimodal fusion, conflicts, missing modalities, ecological plausibility | `canopy/store.py::fusion` (log-linear pooling, weight fitted on calibration; conflicts shown, not averaged away); geomodel plausibility | Missing-modality table; inspector |
 | **D** | Self-supervised representations & pattern discovery | Audio-MAE features; `canopy/ssl_adapt.py`, a COLA-style contrastive head trained without labels on the study's own windows (library + calibration recordings only); HDBSCAN over unfamiliar events in the space chosen by calibration ARI among the three; background-window cohesion control; repeat and recordist diagnostics; challenge-and-recompute | Clustering table, negative result, atlas |
 | **E** | Open-set: known / unfamiliar / noise / ambiguous, with no forced classification | `canopy/build.py`, `canopy/scorer.py` | Unknown AUROC, false-known rate, coverage, ECE |
-| **F** | Ecological intelligence, explainability, prioritisation | `canopy/explain.py` (only measured values), geomodel, transparent priority (`build.py::rank`), exports | Ranking precision@k; inspector |
+| **F** | Ecological intelligence, explainability, prioritisation | `canopy/explain.py` (only measured values), geomodel, transparent priority (`build.py::rank`), exports; `canopy/ecology.py` (effort-normalised trends, exact rarefaction, correlations with bootstrap CIs, co-occurrence); `canopy/brief.py` (grounded scientific brief) | Ranking precision@k; inspector; Trends; `docs/ecology.json` |
 
 ## Data (real, public, licensed)
 
@@ -147,6 +185,7 @@ about 3 GB on first download. Nothing is uploaded anywhere: imports stay in `dat
 | Audio-MAE ViT-B/16, AudioSet-2M, self-supervised | Self-supervised acoustic features | `hf-hub:gaunernst/vit_base_patch16_1024_128.audiomae_as2m` · CC BY 4.0 |
 | BioCLIP 2 | Zero-shot species from photos and camera-trap crops | `hf-hub:imageomics/bioclip-2` · see model card |
 | MegaDetector v6 (YOLOv10-c) | Animal / person / vehicle detection on camera traps | Zenodo record 15398270 (PytorchWildlife) · run with `ultralytics` (AGPL-3.0) in a separate environment |
+| Adaption Labs hosted LLM (`gemma-4-31b-it` by default; any model the key lists) | Optional, user-initiated scientific brief; explanation only, grounded against the evidence sent | api.prod.adaptionlabs.ai · your own key |
 
 ## Limitations (read before trusting a result)
 
@@ -155,6 +194,8 @@ about 3 GB on first download. Nothing is uploaded anywhere: imports stay in `dat
 * **Opportunistic citizen-science data.** Effort is uneven, so counts are not abundance. Recordings are short, and only the first 30 s are analysed.
 * **Small fusion sample.** Fusion is measured on the few test recordings whose observation also has a photo, so the CIs are wide.
 * **No pairing across studies.** Camera traps come from a different region and are evaluated separately. No image is ever shown as if it were captured with a recording.
+* **Trends follow effort.** Citizen-science recordings cluster where and when people record. Rates are divided by effort and richness is rarefied, but absence of a correlation here is not absence in nature.
+* **The brief is a draft.** Grounding catches invented numbers and species, not a wrong inference from true numbers. Read it as a colleague's note, not a result.
 * **Hand-set priority weights.** The weights were fixed before testing, and ranking is a triage order, not a probability of discovery.
 
 ## Citations
@@ -172,5 +213,6 @@ about 3 GB on first download. Nothing is uploaded anywhere: imports stay in `dat
 * Saeed, A., Grangier, D., & Zeghidour, N. (2021). Contrastive Learning of General-Purpose Audio Representations. *ICASSP 2021*.
 * Chen, T., Kornblith, S., Norouzi, M., & Hinton, G. (2020). A Simple Framework for Contrastive Learning of Visual Representations. *ICML 2020*.
 * McInnes, L., Healy, J., & Melville, J. (2018). UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction. arXiv:1802.03426.
+* Gotelli, N. J., & Colwell, R. K. (2001). Quantifying biodiversity: procedures and pitfalls in the measurement and comparison of species richness. *Ecology Letters*, 4(4), 379–391.
 
 See also [`STATUS.md`](STATUS.md) and [`docs/DEMO.md`](docs/DEMO.md).
