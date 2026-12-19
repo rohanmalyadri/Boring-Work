@@ -44,8 +44,8 @@ Headline, frozen test split (from `docs/RESULTS.md`):
 
 ## Not done or limited
 
-* **Windows and macOS builds not run yet.** The workflow is written. It needs one manual run (Actions → Desktop
-  builds → Run workflow), which I won't start without Rohan's go-ahead.
+* **Windows and macOS builds not run yet.** The workflow is written. It runs when a `v*` tag is pushed (or by hand
+  once it is on `main`), and I won't start it without Rohan's go-ahead.
 * **Nothing published.** No release exists, the study pack is not uploaded, and the site is not deployed, so the
   download links do not resolve yet.
 * **Viewer install only.** Scoring new recordings in the desktop app needs the analysis models and torch, which
@@ -67,7 +67,7 @@ Headline, frozen test split (from `docs/RESULTS.md`):
    re-run the frozen evaluation on it, keeping its results separate from the public stand-in results.
 2. **Adaption Labs credits.** A key is configured for this cloud session. Usage so far is in the record below.
    I can't see the credit balance from here.
-3. **Publishing.** Say yes and I will: (a) run the desktop build workflow, (b) create a v0.1.0 release with the
+3. **Publishing.** Say yes and I will: (a) push a `v0.1.0` tag, which runs the desktop build workflow, (b) create a v0.1.0 release with the
    installers and `canopy-study-pack.zip` (1.25 GB, built here), and (c) put `site/` on GitHub Pages. The
    repository is public, so those links would work for anyone. Nothing goes out until you say so.
 4. **Bonus task.** Due to be checked at midnight IST.
@@ -77,7 +77,7 @@ Headline, frozen test split (from `docs/RESULTS.md`):
 * **Recognition, detection and discovery run locally** from open weights: BirdNET+ V3.0 and its geomodel,
   Audio-MAE, BioCLIP 2 and MegaDetector v6 (sources and licences in the README).
 * **Adaption Labs (hosted LLM)** is called only when a user clicks *Draft brief*, and only with derived evidence.
-  Calls made from this session on 19 Dec: 2 model-list requests with the key (plus 1 without a key, which
+  Calls made from this session on 19 Dec: 3 model-list requests with the key (plus 1 without a key, which
   returned 401) and 1 chat completion (`gemma-4-31b-it`, 1,116 prompt and 515 completion tokens). Mock tests
   used a local stand-in server and no credits.
 * **Development.** This codebase was written in this session with an AI coding assistant working in a cloud
