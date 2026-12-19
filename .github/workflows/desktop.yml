@@ -73,3 +73,15 @@ jobs:
       - name: Create a draft release (not published)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh release create "${{ github.ref_name }}" artifacts/* --repo "${{ github.repository }}" --draft --title "Canopy ${{ github.ref_name }}" --notes "Desktop builds. The study pack (canopy-study-pack.zip) is attached separately."
+
+  attach-to-release:
+    # Branch builds refresh the files on the existing v0.1.0 release.
+    if: github.ref == 'refs/heads/claude/intelligent-einstein-1qerc0'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts, merge-multiple: true }
+      - name: Upload builds to v0.1.0
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release upload v0.1.0 artifacts/* --repo "${{ github.repository }}" --clobber
